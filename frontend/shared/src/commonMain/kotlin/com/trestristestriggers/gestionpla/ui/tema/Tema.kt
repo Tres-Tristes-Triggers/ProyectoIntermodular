@@ -72,6 +72,7 @@ private val EsquemaClaro = lightColorScheme(
     surface = Superficie,
     onSurface = TextoSobreSuperficie
 )
+
 private fun Colores.aEsquemaMaterial(oscuro: Boolean) = if (oscuro) {
     darkColorScheme(
         primary = primary,
@@ -113,6 +114,10 @@ fun TemaGestionPla(contenido: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = EsquemaClaro,
         content = contenido
+    )
+}
+
+@Composable
 internal fun VistaPrevia(
     modoNoche: Boolean = false,
     tamanoLetra: TamanoLetra = TamanoLetra.Normal,

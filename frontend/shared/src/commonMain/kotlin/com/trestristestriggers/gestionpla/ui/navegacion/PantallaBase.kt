@@ -105,7 +105,7 @@ fun BarraSuperior(titulo: String) {
                     modifier = Modifier.padding(end = 8.dp).size(44.dp)
                 )
             },
-            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = AzulNavegacion,
                 titleContentColor = Blanco,
                 navigationIconContentColor = Blanco,
