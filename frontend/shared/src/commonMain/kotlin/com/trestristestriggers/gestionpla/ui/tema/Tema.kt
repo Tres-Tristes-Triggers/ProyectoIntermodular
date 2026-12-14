@@ -60,6 +60,18 @@ fun PoliciaLocalTema(
     }
 }
 
+private val EsquemaClaro = lightColorScheme(
+    primary = AzulPrimario,
+    onPrimary = Blanco,
+    primaryContainer = AzulNavegacion,
+    onPrimaryContainer = Blanco,
+    secondary = DoradoAcento,
+    onSecondary = AzulNavegacion,
+    background = FondoContenido,
+    onBackground = TextoSobreSuperficie,
+    surface = Superficie,
+    onSurface = TextoSobreSuperficie
+)
 private fun Colores.aEsquemaMaterial(oscuro: Boolean) = if (oscuro) {
     darkColorScheme(
         primary = primary,
@@ -97,6 +109,10 @@ private fun Colores.aEsquemaMaterial(oscuro: Boolean) = if (oscuro) {
 }
 
 @Composable
+fun TemaGestionPla(contenido: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = EsquemaClaro,
+        content = contenido
 internal fun VistaPrevia(
     modoNoche: Boolean = false,
     tamanoLetra: TamanoLetra = TamanoLetra.Normal,
