@@ -72,8 +72,18 @@ fun TarjetaAgente(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (linea2.isNotEmpty()) Text(linea2, style = t.cuerpoPequeno, color = c.textPrimary, maxLines = 1)
-            if (linea3.isNotEmpty()) Text(linea3, style = t.cuerpoPequeno, color = c.textPrimary, maxLines = 1)
+            if (linea2.isNotEmpty()) Text(
+                linea2,
+                style = t.cuerpoPequeno,
+                color = c.textPrimary,
+                maxLines = 1
+            )
+            if (linea3.isNotEmpty()) Text(
+                linea3,
+                style = t.cuerpoPequeno,
+                color = c.textPrimary,
+                maxLines = 1
+            )
         }
     }
 }
@@ -81,11 +91,11 @@ fun TarjetaAgente(
 @Composable
 fun ElementoLista(
     titulo: String,
-    subtitulo: String,
+    subtitulo: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icono: PlIcono? = PlIcono.Playa,
-    insignia: String? = null,
+    insignia: String? = null
 ) {
     val c = PlTema.colores
     val t = PlTema.tipografia
@@ -110,11 +120,30 @@ fun ElementoLista(
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(titulo, style = t.cuerpoDestacado, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitulo, style = t.cuerpoPequeno, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                titulo,
+                style = t.cuerpoDestacado,
+                color = c.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (subtitulo != null) {
+                Text(
+                    subtitulo,
+                    style = t.cuerpoPequeno,
+                    color = c.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         if (insignia != null) Insignia(insignia)
-        Icono(PlIcono.ChevronDerecha, contentDescription = null, tamano = 20.dp, tinte = c.iconDefault)
+        Icono(
+            PlIcono.ChevronDerecha,
+            contentDescription = null,
+            tamano = 20.dp,
+            tinte = c.iconDefault
+        )
     }
 }
 
@@ -136,7 +165,12 @@ fun FilaGrupo(
     val habilitado = estado != EstadoFilaGrupo.Deshabilitado
 
     val sombra = if (estado == EstadoFilaGrupo.Destino) {
-        Modifier.sombra(forma, c.accentGold.copy(alpha = 0.55f), desenfoque = 0.dp, extension = 4.dp)
+        Modifier.sombra(
+            forma,
+            c.accentGold.copy(alpha = 0.55f),
+            desenfoque = 0.dp,
+            extension = 4.dp
+        )
     } else {
         Modifier.sombraTarjeta(forma)
     }
@@ -302,7 +336,12 @@ private fun MuestrasElementoLista() {
         icono = PlIcono.Intercambio,
         insignia = "2",
     )
-    ElementoLista("Sin icono", "Elemento de lista sin icono a la izquierda", onClick = {}, icono = null)
+    ElementoLista(
+        "Sin icono",
+        "Elemento de lista sin icono a la izquierda",
+        onClick = {},
+        icono = null
+    )
 }
 
 @Preview(name = "Día", group = "Elemento lista", widthDp = 420)
@@ -352,7 +391,8 @@ private fun ModalConfirmacionDiaPreview() = VistaPrevia { MuestraModalConfirmaci
 
 @Preview(name = "Noche", group = "Modal confirmación", widthDp = 460)
 @Composable
-private fun ModalConfirmacionNochePreview() = VistaPrevia(modoNoche = true) { MuestraModalConfirmacion() }
+private fun ModalConfirmacionNochePreview() =
+    VistaPrevia(modoNoche = true) { MuestraModalConfirmacion() }
 
 @Preview(name = "Diálogo", group = "Modal confirmación", widthDp = 460, heightDp = 360)
 @Composable
