@@ -34,7 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.trestristestriggers.gestionpla.ui.calendario.PantallaCalendario
 import com.trestristestriggers.gestionpla.ui.inicio.PantallaInicio
-import com.trestristestriggers.gestionpla.ui.novedades.PantallaNovedades
+import com.trestristestriggers.gestionpla.ui.solicitudes.PantallaSolicitudes
 import com.trestristestriggers.gestionpla.ui.tema.AzulNavegacion
 import com.trestristestriggers.gestionpla.ui.tema.AzulPrimario
 import com.trestristestriggers.gestionpla.ui.tema.Blanco
@@ -72,7 +72,7 @@ fun PantallaBase() {
 fun ContenidoPantalla(opcion: OpcionBarra, modifier: Modifier = Modifier) {
     when (opcion) {
         OpcionBarra.INICIO -> PantallaInicio(modifier)
-        OpcionBarra.NOVEDADES -> PantallaNovedades(modifier)
+        OpcionBarra.SOLICITUDES -> PantallaSolicitudes(modifier)
         OpcionBarra.CALENDARIO -> PantallaCalendario(modifier)
     }
 }
@@ -192,6 +192,6 @@ fun BarraSuperiorPreview() {
 @Composable
 fun BarraInferiorPreview() {
     TemaGestionPla {
-        BarraInferior(seleccionada = OpcionBarra.NOVEDADES, onSeleccionar = {})
+        BarraInferior(seleccionada = OpcionBarra.SOLICITUDES, onSeleccionar = {})
     }
 }
