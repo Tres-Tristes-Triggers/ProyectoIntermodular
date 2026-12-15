@@ -74,30 +74,12 @@ fun TarjetaAgente(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar()
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(etiquetaNombre, style = t.detalle, color = c.textSecondary, maxLines = 1)
-                Text(
-                    nombre,
-                    style = t.cuerpo.copy(fontWeight = FontWeight.SemiBold),
-                    color = c.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (linea2.isNotEmpty()) Text(
-                linea2,
-                style = t.cuerpoPequeno,
-                color = c.textPrimary,
-                maxLines = 1
-            )
-            if (linea3.isNotEmpty()) Text(
-                linea3,
-                style = t.cuerpoPequeno,
-                color = c.textPrimary,
-                maxLines = 1
-            )
+        Avatar(tamano = tamanoAvatar)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            CampoTarjeta(etiquetaNombre, nombre, t.cuerpo)
+            if (nip.isNotEmpty()) CampoTarjeta(etiquetaNip, nip, t.cuerpoPequeno)
+            if (grupo.isNotEmpty()) CampoTarjeta(etiquetaGrupo, grupo, t.cuerpoPequeno)
+            if (estado.isNotEmpty()) CampoTarjeta(etiquetaEstado, estado, t.cuerpoPequeno)
         }
     }
 }
