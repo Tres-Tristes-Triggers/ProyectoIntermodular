@@ -2,6 +2,7 @@ package com.trestristestriggers.gestionpla.ui.navegacion
 
 import gestionpla.shared.generated.resources.Res
 import gestionpla.shared.generated.resources.ic_calendario
+import gestionpla.shared.generated.resources.ic_carta
 import gestionpla.shared.generated.resources.ic_casa
 import gestionpla.shared.generated.resources.ic_novedades
 import org.jetbrains.compose.resources.DrawableResource
@@ -10,5 +11,5 @@ import org.jetbrains.compose.resources.DrawableResource
 enum class OpcionBarra(val texto: String, val titulo: String, val icono: DrawableResource) {
     INICIO("Inicio", "Inicio", Res.drawable.ic_casa),
     CALENDARIO("Calendario", "Horario mensual", Res.drawable.ic_calendario),
-    NOVEDADES("Novedades", "Novedades", Res.drawable.ic_novedades)
+    SOLICITUDES("Solicitudes", "Solicitudes", Res.drawable.ic_carta)
 }
