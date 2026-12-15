@@ -79,6 +79,7 @@ fun PantallaInicio(modifier: Modifier = Modifier) {
                 item { TarjetaAgente(nombre = "Iván Ribes Moliner", nip = "007", estado = "Activo") }
                 item { TarjetaAgente(nombre = "Carlos Rosado Roldán", nip = "008", estado = "Activo") }
                 item { TarjetaAgente(nombre = "Juan Andrés Miranda Díaz", nip = "009", estado = "Activo") }
+
             }
         }
 
