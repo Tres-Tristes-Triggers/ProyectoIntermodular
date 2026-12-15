@@ -24,9 +24,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.trestristestriggers.gestionpla.ui.tema.PlTema
@@ -37,9 +39,15 @@ import com.trestristestriggers.gestionpla.ui.tema.VistaPrevia
 fun TarjetaAgente(
     nombre: String,
     modifier: Modifier = Modifier,
-    linea2: String = "",
-    linea3: String = "",
+    nip: String = "",
+    grupo: String = "",
+    estado: String = "",
     etiquetaNombre: String = "Nombre y apellidos:",
+    etiquetaNip: String = "NIP:",
+    etiquetaGrupo: String = "Grupo:",
+    etiquetaEstado: String = "Estado:",
+    conBorde: Boolean = true,
+    tamanoAvatar: Dp = 56.dp,
     seleccionada: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
@@ -50,10 +58,16 @@ fun TarjetaAgente(
         modifier = modifier
             .clip(forma)
             .background(if (seleccionada) c.surfaceHover else c.surface)
-            .border(
-                width = if (seleccionada) 2.dp else 1.dp,
-                color = if (seleccionada) c.accentGold else c.border,
-                shape = forma,
+            .then(
+                if (conBorde) {
+                    Modifier.border(
+                        width = if (seleccionada) 2.dp else 1.dp,
+                        color = if (seleccionada) c.accentGold else c.border,
+                        shape = forma,
+                    )
+                } else {
+                    Modifier
+                }
             )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(14.dp),
@@ -85,6 +99,22 @@ fun TarjetaAgente(
                 maxLines = 1
             )
         }
+    }
+}
+
+@Composable
+private fun CampoTarjeta(etiqueta: String, valor: String, estilo: TextStyle) {
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(
+            text = etiqueta,
+            style = estilo.copy(fontWeight = FontWeight.Bold),
+            color = PlTema.colores.textPrimary,
+        )
+        Text(
+            text = valor,
+            style = estilo.copy(fontWeight = FontWeight.Normal),
+            color = PlTema.colores.textPrimary,
+        )
     }
 }
 
@@ -301,20 +331,29 @@ fun Aviso(mensaje: String, modifier: Modifier = Modifier) {
 @Composable
 private fun MuestrasTarjetaAgente() {
     var seleccionada by remember { mutableStateOf(false) }
-    Rotulo("Normal (pulsa para seleccionar)")
+    Rotulo("Con borde (pulsa para seleccionar)")
     TarjetaAgente(
         nombre = "Laura Martínez Soler",
-        linea2 = "NIP 10234 · Agente",
-        linea3 = "Grupo A · Mañana",
+        nip = "10234",
+        grupo = "Grupo A · Mañana",
         seleccionada = seleccionada,
         onClick = { seleccionada = !seleccionada },
     )
     Rotulo("Seleccionada")
     TarjetaAgente(
         nombre = "Carlos Ruiz Pérez",
-        linea2 = "NIP 10567 · Oficial",
-        linea3 = "Grupo B · Tarde",
+        nip = "10567",
+        grupo = "Grupo B · Tarde",
         seleccionada = true,
+    )
+    Rotulo("Sin borde, avatar de 40 dp y con estado")
+    TarjetaAgente(
+        nombre = "Marta Gil Ferrer",
+        nip = "10891",
+        grupo = "Grupo 2",
+        estado = "De vacaciones",
+        conBorde = false,
+        tamanoAvatar = 40.dp,
     )
 }
 

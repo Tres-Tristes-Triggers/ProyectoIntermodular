@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -248,7 +249,7 @@ fun MovilTarjetaSeccion(
 ) {
     val c = PlTema.colores
     val forma = RoundedCornerShape(12.dp)
-    Box(modifier = modifier.padding(top = 11.dp)) {
+    Box(modifier = modifier.padding(top = 11.dp), propagateMinConstraints = true) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -256,7 +257,7 @@ fun MovilTarjetaSeccion(
                 .clip(forma)
                 .background(c.surface)
                 .border(2.dp, c.accentGold, forma)
-                .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 16.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             content = contenido,
         )
@@ -266,6 +267,7 @@ fun MovilTarjetaSeccion(
             color = c.textPrimary,
             maxLines = 1,
             modifier = Modifier
+                .wrapContentSize(Alignment.TopStart)
                 .offset(x = 10.dp, y = (-11).dp)
                 .background(c.backgroundContent)
                 .padding(horizontal = 6.dp),
