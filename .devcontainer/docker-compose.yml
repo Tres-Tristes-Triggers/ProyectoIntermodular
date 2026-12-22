@@ -17,25 +17,14 @@ services:
       POSTGRES_DB: turnos_db
       POSTGRES_USER: turnos_user
       POSTGRES_PASSWORD: turnos_dev
+      PL_APP_CLAVE: pl_app_dev   # solo desarrollo; la misma que application.yaml usa por defecto
+    # Cada vez que se enciende, carga los guiones de database/ que falten
+    command: sh -c "sh /database/preparar.sh & exec docker-entrypoint.sh postgres"
     ports:
       - "5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
-
-  # Carga los guiones de database/ que falten y termina. Es normal verlo parado.
-  preparar-base:
-    image: postgres:18-alpine
-    environment:
-      PGHOST: postgres
-      PGDATABASE: turnos_db
-      PGUSER: turnos_user
-      PGPASSWORD: turnos_dev
-      PL_APP_CLAVE: pl_app_dev   # solo desarrollo; la misma que application.yaml usa por defecto
-    volumes:
       - ../database:/database:ro
-    command: sh /database/preparar.sh
-    depends_on:
-      - postgres
 
 volumes:
   postgres_data:
