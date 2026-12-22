@@ -3,10 +3,11 @@ spring:
     name: gestionpla
   datasource:
     # La aplicación se conecta como pl_app (permisos limitados), no como el propietario.
-    # La contraseña NO va en el repositorio: se pasa por variable de entorno DB_CLAVE.
-    url: ${DB_URL:jdbc:postgresql://postgres:5432/turnos_db}
+    # Los valores por defecto son los de la base local de .devcontainer/docker-compose.yml.
+    # En la instalación real se definen DB_URL y DB_CLAVE, con una contraseña que NO va en el repositorio.
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/turnos_db}
     username: ${DB_USUARIO:pl_app}
-    password: ${DB_CLAVE}
+    password: ${DB_CLAVE:pl_app_dev}
   jpa:
     hibernate:
       ddl-auto: validate          # el esquema lo crean los guiones de database/, no Hibernate
