@@ -1,7 +1,8 @@
 #!/bin/sh
-# Prepara la base de DESARROLLO. Lo lanza el servicio preparar-base de .devcontainer/docker-compose.yml.
+# Prepara la base de DESARROLLO. Lo lanza pi-postgres cada vez que se enciende (.devcontainer/docker-compose.yml).
 # Solo carga lo que falte: se puede ejecutar las veces que haga falta sin perder datos.
 set -e
+export PGHOST=127.0.0.1 PGUSER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD" PGDATABASE="$POSTGRES_DB"
 
 vacia() { [ "$(psql -Atqc "SELECT NOT EXISTS (SELECT 1 FROM $1)")" = t ]; }
 cargar() { echo "Cargando $1"; psql -q -v ON_ERROR_STOP=1 -f "/database/$1"; }
