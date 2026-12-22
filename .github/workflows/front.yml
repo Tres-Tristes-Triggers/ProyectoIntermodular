@@ -1,0 +1,44 @@
+name: Frontend
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ['frontend/**', '.github/workflows/front.yml']
+  push:
+    branches: [develop, main]
+    paths: ['frontend/**', '.github/workflows/front.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: front-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # Zulu 21 es la toolchain fijada en gradle-daemon-jvm.properties
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '21'
+          cache: gradle
+
+      - name: Tests del código común (escritorio y Android)
+        working-directory: frontend
+        run: ./gradlew :shared:jvmTest :shared:testAndroidHostTest
+
+      - name: Compilar escritorio y Android
+        working-directory: frontend
+        run: ./gradlew :desktopApp:compileKotlin :androidApp:assembleDebug
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: informes-frontend
+          path: frontend/**/build/reports/tests
