@@ -21,7 +21,7 @@ public class FiltroAutenticacion extends OncePerRequestFilter {
 
     private final AutenticacionServicio autenticacion;
     private final HandlerExceptionResolver resolvedorErrores;
-    public static final String USUARIO_ACTUAL = "usuario_actual";;
+    public static final String USUARIO_ACTUAL = "usuario_actual";
 
     public FiltroAutenticacion(AutenticacionServicio autenticacion, @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolvedorErrores) {
         this.autenticacion = autenticacion;
