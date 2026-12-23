@@ -19,6 +19,9 @@ fi
 if [ -f /database/desarrollo/04-datos-ficticios.sql ] && vacia usuario; then
     cargar desarrollo/04-datos-ficticios.sql
 fi
+if [ -f /database/desarrollo/05-fotos.sql ]; then
+    cargar desarrollo/05-fotos.sql
+fi
 
 echo "ALTER ROLE pl_app PASSWORD :'clave'" | psql -q -v ON_ERROR_STOP=1 -v clave="$PL_APP_CLAVE"
 echo "Base lista"
