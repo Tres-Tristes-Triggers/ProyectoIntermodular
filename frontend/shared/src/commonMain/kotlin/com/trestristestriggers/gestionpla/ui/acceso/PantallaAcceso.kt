@@ -10,6 +10,17 @@ import com.trestristestriggers.gestionpla.ui.componentes.Boton
 import com.trestristestriggers.gestionpla.ui.componentes.CampoAcceso
 import com.trestristestriggers.gestionpla.ui.componentes.PlIcono
 
+// Solo para desarrollo: ponerlo a false antes de entregar
+private const val MOSTRAR_ACCESOS_DE_PRUEBA = true
+
+// Cuentas ficticias de database/desarrollo/04-datos-ficticios.sql
+private const val ACCESOS_DE_PRUEBA = """Agente: 10003
+Inspector: 90003
+Intendente: 90002
+Jefatura: 90001
+Primer acceso: 10042
+Contraseña de todos: Prueba2027!"""
+
 @Composable
 fun PantallaAcceso(sesion: Sesion, aviso: String?) {
     val vm = viewModel { AccesoViewModel(sesion) }
@@ -38,5 +49,6 @@ fun PantallaAcceso(sesion: Sesion, aviso: String?) {
             modifier = Modifier.fillMaxWidth(),
             habilitado = !vm.enviando,
         )
+        if (MOSTRAR_ACCESOS_DE_PRUEBA) TextoAcceso(ACCESOS_DE_PRUEBA)
     }
 }
