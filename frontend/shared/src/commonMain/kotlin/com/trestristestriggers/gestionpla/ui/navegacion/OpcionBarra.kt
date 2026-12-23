@@ -1,5 +1,6 @@
 package com.trestristestriggers.gestionpla.ui.navegacion
 
+import com.trestristestriggers.gestionpla.sesion.Dispositivo
 import com.trestristestriggers.gestionpla.sesion.Rango
 import com.trestristestriggers.gestionpla.ui.componentes.ElementoNavegacion
 import com.trestristestriggers.gestionpla.ui.componentes.Navegacion
@@ -24,10 +25,11 @@ enum class OpcionBarra(
     BANDEJAS("Bandejas", "Bandejas", Res.drawable.ic_novedades, Navegacion.bandejas);
 
     companion object {
-        fun de(rango: Rango): List<OpcionBarra> =
-            if (rango == Rango.JEFATURA) listOf(BANDEJAS) else listOf(
-                INICIO, CALENDARIO,
-                SOLICITUDES
-            )
+        /** Lo que puede abrir cada persona; la primera es donde entra. Las bandejas son solo de escritorio. */
+        fun de(rango: Rango, dispositivo: Dispositivo): List<OpcionBarra> = when {
+            rango == Rango.JEFATURA -> listOf(BANDEJAS)
+            dispositivo == Dispositivo.ESCRITORIO -> listOf(INICIO, BANDEJAS, CALENDARIO, SOLICITUDES)
+            else -> listOf(INICIO, CALENDARIO, SOLICITUDES)
+        }
     }
 }

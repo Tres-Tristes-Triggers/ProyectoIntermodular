@@ -12,7 +12,6 @@ import kotlin.time.Duration.Companion.seconds
 
 sealed interface EstadoSesion {
     data object Comprobando : EstadoSesion
-
     data class SinComprobar(val mensaje: String) : EstadoSesion
     data class Fuera(val aviso: String? = null) : EstadoSesion
     data class CambiarContrasena(val usuario: Usuario) : EstadoSesion
@@ -31,7 +30,7 @@ private object SinAlmacen : AlmacenToken {
 
 class Sesion(
     private val api: ClienteApi,
-    private val dispositivo: Dispositivo,
+    val dispositivo: Dispositivo,
     private val almacen: AlmacenToken = SinAlmacen
 ) {
     private val _estado = MutableStateFlow<EstadoSesion>(EstadoSesion.Fuera())

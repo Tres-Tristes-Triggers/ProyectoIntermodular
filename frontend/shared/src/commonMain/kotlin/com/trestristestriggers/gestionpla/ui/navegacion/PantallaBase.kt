@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.trestristestriggers.gestionpla.sesion.Dispositivo
 import com.trestristestriggers.gestionpla.sesion.Grupo
 import com.trestristestriggers.gestionpla.sesion.Rango
 import com.trestristestriggers.gestionpla.sesion.Usuario
@@ -57,8 +58,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun PantallaBase(usuario: Usuario, onCerrarSesion: () -> Unit) {
-    val opciones = OpcionBarra.de(usuario.rango)
+fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, onCerrarSesion: () -> Unit) {
+    val opciones = OpcionBarra.de(usuario.rango, dispositivo)
     var seleccionada by rememberSaveable { mutableStateOf(opciones.first()) }
     val menu = rememberDrawerState(DrawerValue.Closed)
     val alcance = rememberCoroutineScope()
@@ -216,11 +217,8 @@ fun LineaDorada() {
 fun PantallaBasePreview() {
     TemaGestionPla {
         PantallaBase(
-            usuario = Usuario(1, "10003", "Pablo", "Ejemplo Ficticio", Rango.AGENTE, grupo = Grupo(
-                1,
-                "Grupo 1"
-            )
-            ),
+            usuario = Usuario(1, "10003", "Pablo", "Ejemplo Ficticio", Rango.AGENTE, grupo = Grupo(1, "Grupo 1")),
+            dispositivo = Dispositivo.ANDROID,
             onCerrarSesion = {}
         )
     }
@@ -238,6 +236,10 @@ fun BarraSuperiorPreview() {
 @Composable
 fun BarraInferiorPreview() {
     TemaGestionPla {
-        BarraInferior(OpcionBarra.de(Rango.AGENTE), seleccionada = OpcionBarra.SOLICITUDES, onSeleccionar = {})
+        BarraInferior(
+            opciones = OpcionBarra.de(Rango.AGENTE, Dispositivo.ANDROID),
+            seleccionada = OpcionBarra.SOLICITUDES,
+            onSeleccionar = {}
+        )
     }
 }
