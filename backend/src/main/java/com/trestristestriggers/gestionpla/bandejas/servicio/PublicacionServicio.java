@@ -1,8 +1,10 @@
 package com.trestristestriggers.gestionpla.bandejas.servicio;
 
+import com.trestristestriggers.gestionpla.bandejas.dto.AdjuntoDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.AutorDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.EtiquetaDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.PaginaDTO;
+import com.trestristestriggers.gestionpla.bandejas.dto.PublicacionDetalleDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.PublicacionResumenDTO;
 import com.trestristestriggers.gestionpla.bandejas.modelo.Publicacion;
 import com.trestristestriggers.gestionpla.bandejas.repositorio.AdjuntoRepository;
@@ -10,7 +12,9 @@ import com.trestristestriggers.gestionpla.bandejas.repositorio.EtiquetaRepositor
 import com.trestristestriggers.gestionpla.bandejas.repositorio.PublicacionRepository;
 import com.trestristestriggers.gestionpla.comun.error.ApiException;
 import com.trestristestriggers.gestionpla.horarios.repositorio.TrasladoRepository;
+import com.trestristestriggers.gestionpla.usuarios.dto.GrupoDto;
 import com.trestristestriggers.gestionpla.usuarios.modelo.Usuario;
+import com.trestristestriggers.gestionpla.usuarios.repositorio.GrupoRepository;
 import com.trestristestriggers.gestionpla.usuarios.repositorio.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,15 +25,17 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Comparator;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class PublicacionServicio {
-
     private final PublicacionRepository publicacionRepository;
     private final EtiquetaRepository etiquetaRepository;
     private final AdjuntoRepository adjuntoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final GrupoRepository grupoRepository;
     private final TrasladoRepository trasladoRepository;
     private final Clock reloj;
 
@@ -58,17 +64,42 @@ public class PublicacionServicio {
         );
     }
 
+    private List<GrupoDto> mapGrupos(Publicacion p) {
+        return grupoRepository.findAllById(p.getGruposIds()).stream()
+                .map(g -> new GrupoDto(g.getId(), g.getNombre()))
+                .sorted(Comparator.comparing(GrupoDto::nombre))
+                .toList();
+    }
+
+    private PublicacionDetalleDTO mapToDetalleDTO(Publicacion p) {
+        List<AdjuntoDTO> adjuntos = adjuntoRepository.findAllSinContenido(p.getId());
+
+        return new PublicacionDetalleDTO(
+                p.getId(), p.getTitulo(), mapAutor(p), mapFecha(p), mapEtiqueta(p),
+                !adjuntos.isEmpty(), p.getTexto(), mapGrupos(p), adjuntos
+        );
+    }
+
+    private Long grupoDeHoy(Long usuarioId) {
+        return trasladoRepository.grupoActivo(usuarioId, LocalDate.now(reloj)).orElse(null);
+    }
+
     @Transactional(readOnly = true)
     public PaginaDTO<PublicacionResumenDTO> findAll(Long usuarioId, Long etiquetaId, int pagina, int tamano) {
         if (pagina < 0 || tamano < 1 || tamano > 100) {
             throw ApiException.datosInvalidos("La página o el tamaño no son válidos");
         }
-        Long grupoId = trasladoRepository.grupoActivo(usuarioId, LocalDate.now(reloj)).orElse(null);
-
         Page<PublicacionResumenDTO> resultado = publicacionRepository
-                .findAllVisibles(usuarioId, grupoId, etiquetaId, PageRequest.of(pagina, tamano))
+                .findAllVisibles(usuarioId, grupoDeHoy(usuarioId), etiquetaId, PageRequest.of(pagina, tamano))
                 .map(this::mapToDTO);
 
         return new PaginaDTO<>(resultado.getContent(), pagina, resultado.getTotalPages());
+    }
+
+    @Transactional(readOnly = true)
+    public PublicacionDetalleDTO findById(Long id, Long usuarioId) {
+        return publicacionRepository.findVisibleById(id, usuarioId, grupoDeHoy(usuarioId))
+                .map(this::mapToDetalleDTO)
+                .orElseThrow(ApiException::noEncontrado);
     }
 }
