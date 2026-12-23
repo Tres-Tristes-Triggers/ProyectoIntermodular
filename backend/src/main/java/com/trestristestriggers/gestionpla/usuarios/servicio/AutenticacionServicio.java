@@ -184,7 +184,7 @@ public class AutenticacionServicio {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
                     "CONTRASENA_NO_VALIDA",
-                    "La nueva contraseña no es válida"
+                    "La contraseña nueva debe tener al menos 8 caracteres y ser distinta de la actual"
             );
         }
 
