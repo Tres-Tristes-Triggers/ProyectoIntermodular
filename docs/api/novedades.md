@@ -41,7 +41,7 @@ El tablón de anuncios. Cualquiera publica, también jefatura, para todos o solo
     {
       "id": 40,
       "titulo": "Corte de calle",
-      "autor": { "id": 50, "nip": "90003", "nombre": "Carmen", "apellidos": "Ejemplo Ficticio", "rango": "inspector", "funcion": null },
+      "autor": { "nip": "90003", "rango": "inspector" },
       "publicadaEn": "2027-01-04T09:00:00+01:00",
       "etiqueta": { "id": 1, "nombre": "Servicio" },
       "tieneAdjuntos": false
@@ -52,7 +52,7 @@ El tablón de anuncios. Cualquiera publica, también jefatura, para todos o solo
 }
 ```
 
-`etiqueta` puede ser `null`. No lleva el texto: se pide al abrirla.
+`autor` solo lleva NIP y rango: es lo único que enseña la pantalla. `etiqueta` puede ser `null`. No lleva el texto: se pide al abrirla.
 
 ## `GET /api/publicaciones/{id}`: leer una
 
