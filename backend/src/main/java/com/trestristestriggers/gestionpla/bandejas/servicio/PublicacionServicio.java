@@ -4,6 +4,7 @@ import com.trestristestriggers.gestionpla.bandejas.dto.AdjuntoDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.AutorDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.EtiquetaDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.PaginaDTO;
+import com.trestristestriggers.gestionpla.bandejas.dto.PublicacionCreateDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.PublicacionDetalleDTO;
 import com.trestristestriggers.gestionpla.bandejas.dto.PublicacionResumenDTO;
 import com.trestristestriggers.gestionpla.bandejas.modelo.Publicacion;
@@ -13,20 +14,24 @@ import com.trestristestriggers.gestionpla.bandejas.repositorio.PublicacionReposi
 import com.trestristestriggers.gestionpla.comun.error.ApiException;
 import com.trestristestriggers.gestionpla.horarios.repositorio.TrasladoRepository;
 import com.trestristestriggers.gestionpla.usuarios.dto.GrupoDto;
+import com.trestristestriggers.gestionpla.usuarios.modelo.Grupo;
 import com.trestristestriggers.gestionpla.usuarios.modelo.Usuario;
 import com.trestristestriggers.gestionpla.usuarios.repositorio.GrupoRepository;
 import com.trestristestriggers.gestionpla.usuarios.repositorio.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -101,5 +106,36 @@ public class PublicacionServicio {
         return publicacionRepository.findVisibleById(id, usuarioId, grupoDeHoy(usuarioId))
                 .map(this::mapToDetalleDTO)
                 .orElseThrow(ApiException::noEncontrado);
+    }
+
+    @Transactional
+    public PublicacionDetalleDTO create(Long usuarioId, PublicacionCreateDTO dto) {
+        if (dto.etiquetaId() != null && !etiquetaRepository.existsById(dto.etiquetaId())) {
+            throw ApiException.datosInvalidos("La etiqueta no existe");
+        }
+
+        Set<Long> grupoIds = dto.grupoIds() == null ? Set.of() : dto.grupoIds();
+        List<Grupo> grupos = grupoRepository.findAllById(grupoIds);
+        if (grupos.size() != grupoIds.size()) {
+            throw ApiException.datosInvalidos("Alguno de los grupos no existe");
+        }
+
+        if (dto.texto() == null || dto.texto().isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "SIN_CONTENIDO", "Escribe el texto de la publicación");
+        }
+
+        if (!grupos.stream().allMatch(Grupo::isActivo)) {
+            throw ApiException.conflicto("GRUPO_INACTIVO", "Alguno de los grupos está desactivado");
+        }
+
+        Publicacion publicacion = new Publicacion();
+        publicacion.setAutorId(usuarioId);
+        publicacion.setTitulo(dto.titulo());
+        publicacion.setTexto(dto.texto());
+        publicacion.setPublicadaEn(Instant.now(reloj));
+        publicacion.setEtiquetaId(dto.etiquetaId());
+        publicacion.getGruposIds().addAll(grupoIds);
+
+        return mapToDetalleDTO(publicacionRepository.save(publicacion));
     }
 }
