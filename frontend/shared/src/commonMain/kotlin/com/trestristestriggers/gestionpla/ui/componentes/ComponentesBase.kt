@@ -259,13 +259,14 @@ fun CampoAcceso(
     val c = PlTema.colores
     val estilo = PlTema.tipografia.cuerpoDestacado
     val forma = RoundedCornerShape(10.dp)
+    var visible by remember { mutableStateOf(false) }
     BasicTextField(
         value = valor,
         onValueChange = onValorCambio,
         singleLine = true,
         textStyle = estilo.copy(color = c.textOnBrand),
         cursorBrush = SolidColor(c.textOnBrand),
-        visualTransformation = if (oculto) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (oculto && !visible) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (oculto) KeyboardType.Password else tipoTeclado,
             imeAction = ImeAction.Done,
@@ -289,6 +290,17 @@ fun CampoAcceso(
                         Text(text = placeholder, style = estilo, color = c.textOnBrand, maxLines = 1)
                     }
                     campo()
+                }
+                if (oculto) {
+                    Icono(
+                        icono = if (visible) PlIcono.OjoTachado else PlIcono.Ojo,
+                        contentDescription = if (visible) "Ocultar contraseña" else "Mostrar contraseña",
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button) { visible = !visible }
+                            .padding(8.dp),
+                        tinte = c.iconOnBrand,
+                    )
                 }
             }
         },
