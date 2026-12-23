@@ -8,8 +8,8 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 
 - **Entorno:** [devcontainer](#devcontainer) · [carga de la base](#carga-de-la-base) · [CI](#ci)
 - **Base de datos:** [validate](#ddl-auto-validate) · [pl_app](#usuario-pl_app) · [bloqueo](#bloqueo-pg_advisory_xact_lock) · [transacción](#transacción)
-- **Java y Spring:** [capas](#capas) · [entidad y DTO](#entidad-y-dto) · [relaciones por id](#relaciones-por-id) · [@Query](#query) · [enumerados](#enumerados-con-texto) · [errores](#errores-comunes) · [Clock](#clock)
-- **API:** [contrato](#contrato-de-api)
+- **Java y Spring:** [capas](#capas) · [entidad y DTO](#entidad-y-dto) · [relaciones por id](#relaciones-por-id) · [@Query](#query) · [enumerados](#enumerados-con-texto) · [errores](#errores-comunes) · [Clock](#clock) · [filtro](#filtro-de-autenticación) · [@SoloRango](#solorango) · [BCrypt y hash](#bcrypt-y-hash-del-token)
+- **API:** [contrato](#contrato-de-api) · [token de sesión](#token-de-sesión)
 
 ---
 
@@ -99,6 +99,12 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 - **Por qué:** los dos lados se pueden programar a la vez y encajan al final.
 - **Dónde:** `docs/api/`, empezando por `convenciones.md`
 
+## Token de sesión
+- **Qué es:** una cadena que recibe la aplicación al iniciar sesión y envía en las peticiones para identificarse.
+- **Por qué:** permite al servidor reconocer a quien llama sin enviar la contraseña en cada petición.
+- **Dónde:** `usuarios/servicio/AutenticacionServicio.java` y `usuarios/seguridad/FiltroAutenticacion.java`
+
+
 ---
 
 ## Plantilla para añadir algo
@@ -110,3 +116,22 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 - **Cómo se usa:** solo si hace falta un ejemplo.
 - **Dónde:** el archivo donde se ve.
 ```
+
+## Filtro de autenticación
+- **Qué es:** una pieza que revisa las peticiones antes de que lleguen al controlador.
+- **Por qué:** comprueba el token y las reglas de acceso en un punto común.
+- **Dónde:** `usuarios/seguridad/FiltroAutenticacion.java`
+
+
+## @SoloRango
+- **Qué es:** una anotación que indica qué rangos pueden usar un método del controlador.
+- **Por qué:** permite declarar la restricción junto a la ruta y comprobarla antes de ejecutar el método.
+- **Cómo se usa:** `@SoloRango({Rango.INSPECTOR, Rango.INTENDENTE})`
+- **Dónde:** `usuarios/seguridad/SoloRango.java` e `InterceptorRangos.java`
+
+
+## BCrypt y hash del token
+- **Qué es:** BCrypt transforma las contraseñas para guardarlas; SHA-256 transforma el token antes de guardarlo en la sesión.
+- **Por qué:** la base no necesita guardar ni la contraseña ni el token originales. El hash del token permite buscar la sesión en cada petición.
+- **Dónde:** `usuarios/configuracion/ContrasenaConfig.java` y `usuarios/servicio/AutenticacionServicio.java`
+
