@@ -1,5 +1,8 @@
 package com.trestristestriggers.gestionpla.ui.navegacion
 
+import com.trestristestriggers.gestionpla.sesion.Rango
+import com.trestristestriggers.gestionpla.ui.componentes.ElementoNavegacion
+import com.trestristestriggers.gestionpla.ui.componentes.Navegacion
 import gestionpla.shared.generated.resources.Res
 import gestionpla.shared.generated.resources.ic_calendario
 import gestionpla.shared.generated.resources.ic_carta
@@ -8,8 +11,23 @@ import gestionpla.shared.generated.resources.ic_novedades
 import org.jetbrains.compose.resources.DrawableResource
 
 // texto: descripción del botón (accesibilidad); titulo: lo que muestra la barra superior
-enum class OpcionBarra(val texto: String, val titulo: String, val icono: DrawableResource) {
-    INICIO("Inicio", "Inicio", Res.drawable.ic_casa),
-    CALENDARIO("Calendario", "Horario mensual", Res.drawable.ic_calendario),
-    SOLICITUDES("Solicitudes", "Solicitudes", Res.drawable.ic_carta)
+enum class OpcionBarra(
+    val texto: String,
+    val titulo: String,
+    val icono: DrawableResource,
+    val menu: ElementoNavegacion,
+) {
+    INICIO("Inicio", "Inicio", Res.drawable.ic_casa, Navegacion.inicio),
+    CALENDARIO("Calendario", "Horario mensual", Res.drawable.ic_calendario, Navegacion.calendario),
+    SOLICITUDES("Solicitudes", "Solicitudes", Res.drawable.ic_carta, Navegacion.solicitudes),
+
+    BANDEJAS("Bandejas", "Bandejas", Res.drawable.ic_novedades, Navegacion.bandejas);
+
+    companion object {
+        fun de(rango: Rango): List<OpcionBarra> =
+            if (rango == Rango.JEFATURA) listOf(BANDEJAS) else listOf(
+                INICIO, CALENDARIO,
+                SOLICITUDES
+            )
+    }
 }

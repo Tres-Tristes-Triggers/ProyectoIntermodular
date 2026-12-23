@@ -15,14 +15,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
 
-        setContent {
-            App()
-        }
-    }
-}
 
-@Preview
-@Composable
-fun AppAndroidPreview() {
-    App()
+        setContent {
+            App((application as GestionPlaApplication).sesion)
+        }
+
+    }
 }
