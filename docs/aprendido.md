@@ -174,3 +174,10 @@ Estas rutas parten de `frontend/shared/src/commonMain/kotlin/com/trestristestrig
 - **Qué es:** una herramienta de Java para leer y escribir imágenes.
 - **Por qué:** permite comprobar que el archivo contiene una imagen y convertirla a JPEG.
 - **Dónde:** `backend/src/main/java/com/trestristestriggers/gestionpla/usuarios/servicio/PerfilServicio.java`.
+
+
+## Prueba de integración
+
+- **Qué es:** una prueba que comprueba cómo funcionan varias piezas juntas, por ejemplo un repositorio y PostgreSQL.
+- **Por qué:** una prueba con repositorios simulados no comprueba que la consulta real funcione contra la base.
+- **Dónde:** `backend/src/test/java/com/trestristestriggers/gestionpla/horarios/repositorio/JornadaRepositoryDatosFicticiosTest.java`.
