@@ -168,3 +168,9 @@ Estas rutas parten de `frontend/shared/src/commonMain/kotlin/com/trestristestrig
 - **Cómo se usa:** solo si hace falta un ejemplo.
 - **Dónde:** el archivo donde se ve.
 ```
+
+## ImageIO
+
+- **Qué es:** una herramienta de Java para leer y escribir imágenes.
+- **Por qué:** permite comprobar que el archivo contiene una imagen y convertirla a JPEG.
+- **Dónde:** `backend/src/main/java/com/trestristestriggers/gestionpla/usuarios/servicio/PerfilServicio.java`.

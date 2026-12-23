@@ -9,7 +9,19 @@ import com.trestristestriggers.gestionpla.usuarios.modelo.Rango;
 import com.trestristestriggers.gestionpla.usuarios.modelo.Usuario;
 import com.trestristestriggers.gestionpla.usuarios.repositorio.GrupoRepository;
 import com.trestristestriggers.gestionpla.usuarios.repositorio.UsuarioRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.io.ByteArrayOutputStream;
 
 @Service
 public class PerfilServicio {
@@ -98,5 +110,59 @@ public class PerfilServicio {
             return crearFichaPropia(usuario, tieneFoto);
         }
         return crearFichaPublica(usuario, tieneFoto);
+    }
+
+    private BufferedImage leerImagen(MultipartFile archivo) {
+        if (archivo == null || archivo.isEmpty() || archivo.getSize() > 10 * 1024 * 1024) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "ARCHIVO_NO_VALIDO", "Imagen no válida");
+        }
+
+        try (InputStream entrada = archivo.getInputStream()) {
+            BufferedImage imagen = ImageIO.read(entrada);
+
+            if (imagen == null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "ARCHIVO_NO_VALIDO", "Imagen no válida");
+            }
+
+            return imagen;
+        } catch (IOException excepcion) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "ARCHIVO_NO_VALIDO", "Imagen no válida");
+        }
+    }
+
+    private byte[] convertirAJpeg(BufferedImage imagen) {
+        BufferedImage imagenRgb = new BufferedImage(
+                imagen.getWidth(),
+                imagen.getHeight(),
+                BufferedImage.TYPE_INT_RGB
+        );
+
+        Graphics2D graficos = imagenRgb.createGraphics();
+        try {
+            graficos.setColor(Color.WHITE);
+            graficos.fillRect(0, 0, imagen.getWidth(), imagen.getHeight());
+            graficos.drawImage(imagen, 0, 0, null);
+        } finally {
+            graficos.dispose();
+        }
+
+        try (ByteArrayOutputStream salida = new ByteArrayOutputStream()) {
+            if (!ImageIO.write(imagenRgb, "jpeg", salida)) {
+                throw new IllegalStateException("No se ha podido convertir la imagen a JPEG");
+            }
+            return salida.toByteArray();
+        } catch (IOException excepcion) {
+            throw new IllegalStateException("No se ha podido convertir la imagen a JPEG", excepcion);
+        }
+    }
+
+    @Transactional
+    public void cambiarFoto(Long usuarioId, MultipartFile archivo) {
+        BufferedImage imagen = leerImagen(archivo);
+        byte[] foto = convertirAJpeg(imagen);
+
+        if (usuarios.guardarFoto(usuarioId, foto) == 0){
+            throw ApiException.noAutenticado();
+        }
     }
 }
