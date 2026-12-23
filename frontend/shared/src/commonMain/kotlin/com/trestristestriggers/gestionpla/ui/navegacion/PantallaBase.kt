@@ -12,18 +12,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,7 +37,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.trestristestriggers.gestionpla.sesion.Dispositivo
+import com.trestristestriggers.gestionpla.sesion.Grupo
+import com.trestristestriggers.gestionpla.sesion.Rango
+import com.trestristestriggers.gestionpla.sesion.Usuario
+import com.trestristestriggers.gestionpla.ui.bandejas.PantallaBandejas
 import com.trestristestriggers.gestionpla.ui.calendario.PantallaCalendario
+import com.trestristestriggers.gestionpla.ui.componentes.MovilMenuLateral
 import com.trestristestriggers.gestionpla.ui.inicio.PantallaInicio
 import com.trestristestriggers.gestionpla.ui.solicitudes.PantallaSolicitudes
 import com.trestristestriggers.gestionpla.ui.tema.AzulNavegacion
@@ -43,27 +54,56 @@ import com.trestristestriggers.gestionpla.ui.tema.TemaGestionPla
 import gestionpla.shared.generated.resources.Res
 import gestionpla.shared.generated.resources.ic_menu
 import gestionpla.shared.generated.resources.logo_pla
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun PantallaBase() {
-    // Opción seleccionada en la barra inferior. rememberSaveable la conserva al girar el móvil
-    var seleccionada by rememberSaveable { mutableStateOf(OpcionBarra.INICIO) }
+fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, onCerrarSesion: () -> Unit) {
+    val opciones = OpcionBarra.de(usuario.rango, dispositivo)
+    var seleccionada by rememberSaveable { mutableStateOf(opciones.first()) }
+    val menu = rememberDrawerState(DrawerValue.Closed)
+    val alcance = rememberCoroutineScope()
 
-    Scaffold(
-        topBar = { BarraSuperior(titulo = seleccionada.titulo) },
-        bottomBar = {
-            BarraInferior(
-                seleccionada = seleccionada,
-                onSeleccionar = { opcion -> seleccionada = opcion }
+    ModalNavigationDrawer(
+        drawerState = menu,
+        drawerContent = {
+            MovilMenuLateral(
+                nombre = "${usuario.nombre} ${usuario.apellidos}",
+                rol = listOfNotNull(
+                    usuario.funcion?.texto ?: usuario.rango.texto,
+                    usuario.grupo?.nombre
+                ).joinToString(" · "),
+                seleccionado = seleccionada.menu.clave,
+                onSeleccionar = { elemento ->
+                    seleccionada = opciones.first { it.menu == elemento }
+                    alcance.launch { menu.close() }
+                },
+                onCerrarSesion = onCerrarSesion,
+                modifier = Modifier.background(AzulNavegacion).systemBarsPadding(),
+                elementos = opciones.map { it.menu }
             )
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        ContenidoPantalla(
-            opcion = seleccionada,
-            modifier = Modifier.padding(innerPadding)
-        )
+        }
+    ) {
+        Scaffold(
+            topBar = {
+                BarraSuperior(
+                    titulo = seleccionada.titulo,
+                    onMenu = { alcance.launch { menu.open() } })
+            },
+            bottomBar = {
+                BarraInferior(
+                    opciones = opciones,
+                    seleccionada = seleccionada,
+                    onSeleccionar = { opcion -> seleccionada = opcion }
+                )
+            },
+            containerColor = MaterialTheme.colorScheme.background
+        ) { innerPadding ->
+            ContenidoPantalla(
+                opcion = seleccionada,
+                modifier = Modifier.padding(innerPadding)
+            )
+        }
     }
 }
 
@@ -74,21 +114,20 @@ fun ContenidoPantalla(opcion: OpcionBarra, modifier: Modifier = Modifier) {
         OpcionBarra.INICIO -> PantallaInicio(modifier)
         OpcionBarra.SOLICITUDES -> PantallaSolicitudes(modifier)
         OpcionBarra.CALENDARIO -> PantallaCalendario(modifier)
+        OpcionBarra.BANDEJAS -> PantallaBandejas(modifier)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BarraSuperior(titulo: String) {
+fun BarraSuperior(titulo: String, onMenu: () -> Unit) {
     // Sin altura fija: la barra crece para dejar sitio a la barra de estado del móvil
     Column {
         CenterAlignedTopAppBar(
             title = { Text(titulo) },
             navigationIcon = {
-                // Deshabilitado hasta que exista el menú lateral
                 IconButton(
-                    onClick = {},
-                    enabled = false,
+                    onClick = onMenu,
                     modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
@@ -118,13 +157,14 @@ fun BarraSuperior(titulo: String) {
 
 @Composable
 fun BarraInferior(
+    opciones: List<OpcionBarra>,
     seleccionada: OpcionBarra,
     onSeleccionar: (OpcionBarra) -> Unit
 ) {
     Column(modifier = Modifier.background(AzulNavegacion)) {
         LineaDorada()
         Row(modifier = Modifier.fillMaxWidth()) {
-            OpcionBarra.entries.forEach { opcion ->
+            opciones.forEach { opcion ->
                 BotonBarra(
                     opcion = opcion,
                     seleccionado = opcion == seleccionada,
@@ -176,7 +216,11 @@ fun LineaDorada() {
 @Composable
 fun PantallaBasePreview() {
     TemaGestionPla {
-        PantallaBase()
+        PantallaBase(
+            usuario = Usuario(1, "10003", "Pablo", "Ejemplo Ficticio", Rango.AGENTE, grupo = Grupo(1, "Grupo 1")),
+            dispositivo = Dispositivo.ANDROID,
+            onCerrarSesion = {}
+        )
     }
 }
 
@@ -184,7 +228,7 @@ fun PantallaBasePreview() {
 @Composable
 fun BarraSuperiorPreview() {
     TemaGestionPla {
-        BarraSuperior(titulo = "Inicio")
+        BarraSuperior(titulo = "Inicio", onMenu = {})
     }
 }
 
@@ -192,6 +236,10 @@ fun BarraSuperiorPreview() {
 @Composable
 fun BarraInferiorPreview() {
     TemaGestionPla {
-        BarraInferior(seleccionada = OpcionBarra.SOLICITUDES, onSeleccionar = {})
+        BarraInferior(
+            opciones = OpcionBarra.de(Rango.AGENTE, Dispositivo.ANDROID),
+            seleccionada = OpcionBarra.SOLICITUDES,
+            onSeleccionar = {}
+        )
     }
 }

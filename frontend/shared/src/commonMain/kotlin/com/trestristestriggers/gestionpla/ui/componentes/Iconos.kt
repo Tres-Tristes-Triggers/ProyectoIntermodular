@@ -46,6 +46,8 @@ import gestionpla.shared.generated.resources.ic_maximizar
 import gestionpla.shared.generated.resources.ic_menu
 import gestionpla.shared.generated.resources.ic_minimizar
 import gestionpla.shared.generated.resources.ic_novedades
+import gestionpla.shared.generated.resources.ic_ojo
+import gestionpla.shared.generated.resources.ic_ojo_tachado
 import gestionpla.shared.generated.resources.ic_playa
 import gestionpla.shared.generated.resources.ic_reloj
 import gestionpla.shared.generated.resources.ic_usuario
@@ -74,6 +76,8 @@ enum class PlIcono(val recurso: DrawableResource) {
     Campana(Res.drawable.ic_campana),
     Usuario(Res.drawable.ic_usuario),
     Llave(Res.drawable.ic_llave),
+    Ojo(Res.drawable.ic_ojo),
+    OjoTachado(Res.drawable.ic_ojo_tachado),
     Check(Res.drawable.ic_check),
     Mas(Res.drawable.ic_mas),
     Cerrar(Res.drawable.ic_cerrar),

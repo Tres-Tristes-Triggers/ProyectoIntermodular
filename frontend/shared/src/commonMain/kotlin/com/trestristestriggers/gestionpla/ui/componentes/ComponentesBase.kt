@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -252,20 +254,24 @@ fun CampoAcceso(
     icono: PlIcono = PlIcono.Usuario,
     oculto: Boolean = false,
     tipoTeclado: KeyboardType = KeyboardType.Text,
+    onIntro: () -> Unit = {}
 ) {
     val c = PlTema.colores
     val estilo = PlTema.tipografia.cuerpoDestacado
     val forma = RoundedCornerShape(10.dp)
+    var visible by remember { mutableStateOf(false) }
     BasicTextField(
         value = valor,
         onValueChange = onValorCambio,
         singleLine = true,
         textStyle = estilo.copy(color = c.textOnBrand),
         cursorBrush = SolidColor(c.textOnBrand),
-        visualTransformation = if (oculto) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (oculto && !visible) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (oculto) KeyboardType.Password else tipoTeclado,
+            imeAction = ImeAction.Done,
         ),
+        keyboardActions = KeyboardActions { onIntro() },
         modifier = modifier,
         decorationBox = { campo ->
             Row(
@@ -284,6 +290,17 @@ fun CampoAcceso(
                         Text(text = placeholder, style = estilo, color = c.textOnBrand, maxLines = 1)
                     }
                     campo()
+                }
+                if (oculto) {
+                    Icono(
+                        icono = if (visible) PlIcono.OjoTachado else PlIcono.Ojo,
+                        contentDescription = if (visible) "Ocultar contraseña" else "Mostrar contraseña",
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button) { visible = !visible }
+                            .padding(8.dp),
+                        tinte = c.iconOnBrand,
+                    )
                 }
             }
         },
