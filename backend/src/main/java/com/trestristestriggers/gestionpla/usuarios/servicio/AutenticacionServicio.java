@@ -67,7 +67,7 @@ public class AutenticacionServicio {
 
         if (usuario == null || !usuario.isActivo() || !codificador.matches(peticion.contrasena(), usuario.getHashContrasena())){
             throw new ApiException(
-                    HttpStatus.UNAUTHORIZED, "CREDENCIALES_INVALIDAS", "Nip o contraseña incorrectos"
+                    HttpStatus.UNAUTHORIZED, "CREDENCIALES_INVALIDAS", "NIP o contraseña incorrectos"
             );
         }
         return usuario;
