@@ -10,6 +10,7 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 - **Base de datos:** [validate](#ddl-auto-validate) · [pl_app](#usuario-pl_app) · [bloqueo](#bloqueo-pg_advisory_xact_lock) · [transacción](#transacción)
 - **Java y Spring:** [capas](#capas) · [entidad y DTO](#entidad-y-dto) · [relaciones por id](#relaciones-por-id) · [@Query](#query) · [enumerados](#enumerados-con-texto) · [errores](#errores-comunes) · [Clock](#clock) · [filtro](#filtro-de-autenticación) · [@SoloRango](#solorango) · [BCrypt y hash](#bcrypt-y-hash-del-token)
 - **API:** [contrato](#contrato-de-api) · [token de sesión](#token-de-sesión)
+- **Front:** [Ktor](#ktor) · [estado de la sesión](#estado-de-la-sesión) · [ViewModel](#viewmodel)
 
 ---
 
@@ -135,3 +136,34 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 - **Por qué:** la base no necesita guardar ni la contraseña ni el token originales. El hash del token permite buscar la sesión en cada petición.
 - **Dónde:** `usuarios/configuracion/ContrasenaConfig.java` y `usuarios/servicio/AutenticacionServicio.java`
 
+# Front
+
+Estas rutas parten de `frontend/shared/src/commonMain/kotlin/com/trestristestriggers/gestionpla/`.
+
+## Ktor
+- **Qué es:** la librería con la que el front hace peticiones HTTP. Vale para escritorio y Android.
+- **Por qué:** `ClienteApi` la envuelve: pone el token y convierte los errores, y nadie lo repite en cada pantalla.
+- **Cómo se usa:** `val turnos: List<Turno> = api.get("/api/turnos")`. Si falla, lanza un `FalloApi` con el texto que se enseña.
+- **Dónde:** `red/ClienteApi.kt`
+
+## Estado de la sesión
+- **Qué es:** un único valor que dice si la persona está fuera, dentro o cambiando la contraseña. `App` elige la pantalla mirándolo.
+- **Por qué:** si el token caduca, cambia ese valor y se vuelve al acceso desde cualquier pantalla.
+- **Dónde:** `sesion/Sesion.kt` y `App.kt`
+
+## ViewModel
+- **Qué es:** guarda lo que se escribe en una pantalla y lanza las peticiones.
+- **Por qué:** al girar el móvil, Android vuelve a crear la pantalla. El ViewModel no se pierde.
+- **Dónde:** `ui/acceso/AccesoViewModel.kt`
+
+---
+
+## Plantilla para añadir algo
+
+```markdown
+## Nombre
+- **Qué es:** en una o dos frases, sin palabras que haya que buscar.
+- **Por qué:** qué problema tendríamos sin ello.
+- **Cómo se usa:** solo si hace falta un ejemplo.
+- **Dónde:** el archivo donde se ve.
+```
