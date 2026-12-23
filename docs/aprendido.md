@@ -19,6 +19,7 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 ## Devcontainer
 - **Qué es:** un contenedor de Docker donde se programa, con su propio Java.
 - **Por qué:** los tres usamos las mismas versiones. Evita el «en mi equipo funciona».
+- **Puerto 8080:** lo abre Docker (`ports`), no IntelliJ. Así el front llega al back igual en los tres ordenadores.
 - **Dónde:** `.devcontainer/devcontainer.json` y `.devcontainer/docker-compose.yml`
 - **Ojo:** desde dentro, la base está en `postgres:5432`; desde Windows, en `localhost:5434`.
 
