@@ -7,6 +7,9 @@ services:
     volumes:
       - ..:/workspace:cached
     command: sleep infinity
+    # El back, desde Windows y desde el emulador. Solo se abre en este ordenador, no en la red
+    ports:
+      - "127.0.0.1:8080:8080"
     depends_on:
       - postgres
 
