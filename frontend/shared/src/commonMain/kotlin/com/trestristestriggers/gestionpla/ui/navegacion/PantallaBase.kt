@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.trestristestriggers.gestionpla.red.ClienteApi
 import com.trestristestriggers.gestionpla.sesion.Dispositivo
 import com.trestristestriggers.gestionpla.sesion.Grupo
 import com.trestristestriggers.gestionpla.sesion.Rango
@@ -44,7 +45,7 @@ import com.trestristestriggers.gestionpla.sesion.Usuario
 import com.trestristestriggers.gestionpla.ui.bandejas.PantallaBandejas
 import com.trestristestriggers.gestionpla.ui.calendario.PantallaCalendario
 import com.trestristestriggers.gestionpla.ui.componentes.MovilMenuLateral
-import com.trestristestriggers.gestionpla.ui.inicio.PantallaInicio
+import com.trestristestriggers.gestionpla.ui.inicio.InicioRuta
 import com.trestristestriggers.gestionpla.ui.solicitudes.PantallaSolicitudes
 import com.trestristestriggers.gestionpla.ui.tema.AzulNavegacion
 import com.trestristestriggers.gestionpla.ui.tema.AzulPrimario
@@ -58,7 +59,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, onCerrarSesion: () -> Unit) {
+fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, cliente: ClienteApi ,onCerrarSesion: () -> Unit) {
     val opciones = OpcionBarra.de(usuario.rango, dispositivo)
     var seleccionada by rememberSaveable { mutableStateOf(opciones.first()) }
     val menu = rememberDrawerState(DrawerValue.Closed)
@@ -101,6 +102,8 @@ fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, onCerrarSesion: () 
         ) { innerPadding ->
             ContenidoPantalla(
                 opcion = seleccionada,
+                cliente = cliente,
+                usuarioId = usuario.id,
                 modifier = Modifier.padding(innerPadding)
             )
         }
@@ -109,9 +112,9 @@ fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, onCerrarSesion: () 
 
 // Cada pantalla nueva se engancha aquí con una línea
 @Composable
-fun ContenidoPantalla(opcion: OpcionBarra, modifier: Modifier = Modifier) {
+fun ContenidoPantalla(opcion: OpcionBarra, cliente: ClienteApi, usuarioId: Long, modifier: Modifier = Modifier) {
     when (opcion) {
-        OpcionBarra.INICIO -> PantallaInicio(modifier)
+        OpcionBarra.INICIO -> InicioRuta(cliente, usuarioId, modifier)
         OpcionBarra.SOLICITUDES -> PantallaSolicitudes(modifier)
         OpcionBarra.CALENDARIO -> PantallaCalendario(modifier)
         OpcionBarra.BANDEJAS -> PantallaBandejas(modifier)
@@ -218,6 +221,7 @@ fun PantallaBasePreview() {
     TemaGestionPla {
         PantallaBase(
             usuario = Usuario(1, "10003", "Pablo", "Ejemplo Ficticio", Rango.AGENTE, grupo = Grupo(1, "Grupo 1")),
+            cliente = ClienteApi("http://localhost:8080"),
             dispositivo = Dispositivo.ANDROID,
             onCerrarSesion = {}
         )

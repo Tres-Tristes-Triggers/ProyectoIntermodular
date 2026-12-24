@@ -29,7 +29,7 @@ private object SinAlmacen : AlmacenToken {
 }
 
 class Sesion(
-    private val api: ClienteApi,
+    internal val api: ClienteApi,
     val dispositivo: Dispositivo,
     private val almacen: AlmacenToken = SinAlmacen
 ) {

@@ -42,6 +42,7 @@ fun App(sesion: Sesion) {
             is EstadoSesion.Fuera -> PantallaAcceso(sesion, e.aviso)
             is EstadoSesion.CambiarContrasena -> PantallaCambioContrasena(sesion)
             is EstadoSesion.Dentro -> PantallaBase(
+                cliente = sesion.api,
                 usuario = e.usuario,
                 dispositivo = sesion.dispositivo,
                 onCerrarSesion = { alcance.launch { sesion.salir() } },
