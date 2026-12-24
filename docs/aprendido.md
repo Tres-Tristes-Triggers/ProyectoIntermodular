@@ -9,8 +9,8 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 - **Entorno:** [devcontainer](#devcontainer) · [carga de la base](#carga-de-la-base) · [CI](#ci)
 - **Base de datos:** [validate](#ddl-auto-validate) · [pl_app](#usuario-pl_app) · [bloqueo](#bloqueo-pg_advisory_xact_lock) · [transacción](#transacción)
 - **Java y Spring:** [capas](#capas) · [entidad y DTO](#entidad-y-dto) · [relaciones por id](#relaciones-por-id) · [@Query](#query) · [enumerados](#enumerados-con-texto) · [errores](#errores-comunes) · [Clock](#clock) · [filtro](#filtro-de-autenticación) · [@SoloRango](#solorango) · [BCrypt y hash](#bcrypt-y-hash-del-token)
-- **API:** [contrato](#contrato-de-api) · [token de sesión](#token-de-sesión)
-- **Front:** [Ktor](#ktor) · [estado de la sesión](#estado-de-la-sesión) · [ViewModel](#viewmodel)
+- **API:** [contrato](#contrato-de-api) · [token de sesión](#token-de-sesión) · [paginación](#paginación) · [Swagger](#swagger)
+- **Front:** [Ktor](#ktor) · [estado de la sesión](#estado-de-la-sesión) · [ViewModel](#viewmodel) · [pantalla que solo pinta](#pantalla-que-solo-pinta) · [rememberSaveable](#remembersaveable)
 
 ---
 
@@ -106,18 +106,17 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 - **Por qué:** permite al servidor reconocer a quien llama sin enviar la contraseña en cada petición.
 - **Dónde:** `usuarios/servicio/AutenticacionServicio.java` y `usuarios/seguridad/FiltroAutenticacion.java`
 
+## Paginación
+- **Qué es:** pedir la lista por trozos, por ejemplo de 20 en 20.
+- **Por qué:** traer todas las publicaciones de golpe sería cada vez más lento.
+- **Cómo se usa:** `GET /api/publicaciones?pagina=0&tamano=20`. La primera página es la 0.
+- **Dónde:** `bandejas/repositorio/PublicacionRepository.java` y `bandejas/dto/PaginaDTO.java`
 
----
-
-## Plantilla para añadir algo
-
-```markdown
-## Nombre
-- **Qué es:** en una o dos frases, sin palabras que haya que buscar.
-- **Por qué:** qué problema tendríamos sin ello.
-- **Cómo se usa:** solo si hace falta un ejemplo.
-- **Dónde:** el archivo donde se ve.
-```
+## Swagger
+- **Qué es:** una página que enseña todas las rutas de la API y deja probarlas.
+- **Por qué:** se comprueba una ruta sin tener hecha la pantalla.
+- **Cómo se usa:** con el back encendido, `http://localhost:8080/swagger-ui/index.html`
+- **Dónde:** `comun/OpenApiConfig.java`
 
 ## Filtro de autenticación
 - **Qué es:** una pieza que revisa las peticiones antes de que lleguen al controlador.
@@ -156,6 +155,17 @@ Estas rutas parten de `frontend/shared/src/commonMain/kotlin/com/trestristestrig
 - **Qué es:** guarda lo que se escribe en una pantalla y lanza las peticiones.
 - **Por qué:** al girar el móvil, Android vuelve a crear la pantalla. El ViewModel no se pierde.
 - **Dónde:** `ui/acceso/AccesoViewModel.kt`
+
+## Pantalla que solo pinta
+- **Qué es:** una pantalla que recibe los datos y avisa de lo que se pulsa, sin hablar con la API.
+- **Por qué:** se puede ver con datos inventados, sin encender el back.
+- **Cómo se usa:** `ListaPublicaciones(publicaciones = vm.publicaciones, onAbrir = vm::abrir, ...)`
+- **Dónde:** `ui/bandejas/ListaPublicaciones.kt`. Los datos se los da `PantallaBandejas.kt`
+
+## rememberSaveable
+- **Qué es:** guarda un valor de la pantalla, como lo escrito en un campo, también al girar el móvil.
+- **Por qué:** con una variable normal se perdería cada vez que se vuelve a pintar.
+- **Dónde:** `ui/bandejas/FormularioPublicacion.kt`
 
 ---
 

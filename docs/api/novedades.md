@@ -1,4 +1,4 @@
-# Contrato de API: novedades (bandejas)
+# Contrato de API: bandejas
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 | **Tablas** | `publicacion`, `publicacion_grupo`, `etiqueta`, `adjunto` |
 | **Lee antes** | [`convenciones.md`](convenciones.md). Si pides ayuda a una IA, pásale los dos y la issue |
 
-El tablón de anuncios. Cualquiera publica, también jefatura, para todos o solo para algunos grupos. Una publicación **no se edita ni se borra**. Solo está en la aplicación de **escritorio**; Android no la muestra.
+El tablón de anuncios. Cualquiera publica, también jefatura, para todos o solo para algunos grupos. Una publicación **no se edita ni se borra**. Está en la aplicación de **escritorio**; en Android, solo para jefatura.
 
 ## Resumen de rutas
 
@@ -41,7 +41,7 @@ El tablón de anuncios. Cualquiera publica, también jefatura, para todos o solo
     {
       "id": 40,
       "titulo": "Corte de calle",
-      "autor": { "id": 50, "nip": "90003", "nombre": "Carmen", "apellidos": "Ejemplo Ficticio", "rango": "inspector", "funcion": null },
+      "autor": { "nip": "90003", "rango": "inspector" },
       "publicadaEn": "2027-01-04T09:00:00+01:00",
       "etiqueta": { "id": 1, "nombre": "Servicio" },
       "tieneAdjuntos": false
@@ -52,7 +52,7 @@ El tablón de anuncios. Cualquiera publica, también jefatura, para todos o solo
 }
 ```
 
-`etiqueta` puede ser `null`. No lleva el texto: se pide al abrirla.
+`autor` solo lleva NIP y rango: es lo único que enseña la pantalla. `etiqueta` puede ser `null`. No lleva el texto: se pide al abrirla.
 
 ## `GET /api/publicaciones/{id}`: leer una
 
@@ -83,7 +83,7 @@ El tablón de anuncios. Cualquiera publica, también jefatura, para todos o solo
 
 El autor es quien tiene la sesión y la fecha la pone el servidor.
 
-**Responde `201`** con el detalle. La pantalla la añade sin volver a pedir la lista.
+**Responde `201`** con el detalle. La pantalla vuelve a la primera página, sin filtro, para que se vea.
 
 | Estado | `codigo` | Cuándo |
 |---|---|---|
@@ -118,9 +118,11 @@ El filtro va en el `WHERE`. Si pides 20 y quitas en Java las que no puede ver, s
 
 | Situación | Qué hace la aplicación |
 |---|---|
-| Lista vacía | «No hay novedades», no una pantalla en blanco |
+| Lista vacía | «No hay publicaciones», no una pantalla en blanco |
 | Al publicar | Muestra a quién irá («Todos» o los grupos) y avisa de que no se podrá borrar |
-| Es Android | La opción no aparece |
+| Es Android | La opción solo aparece para jefatura |
+| Botón **+**, abajo a la derecha | Abre el formulario para publicar. Solo está en la lista |
+| Falla al publicar | Se queda en el formulario, con el error y lo escrito |
 
 No hay «sin leer»: la base no guarda qué ha leído cada uno.
 

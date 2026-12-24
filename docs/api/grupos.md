@@ -135,7 +135,7 @@ Solo si no ha empezado. Devuelve todas las jornadas a su grupo. **Responde `204`
 ## Reglas
 
 ### Grupo activo
-El grupo con el que trabaja una persona **un día concreto**: el del traslado que cubra esa fecha o, si no hay, el suyo. Se calcula, no se guarda. De él dependen las novedades que ve, quién le hace la primera revisión y dónde cuenta para el mínimo de 5. Usa `grupoActivo(usuario, fecha)`, que viene de la #29.
+El grupo con el que trabaja una persona **un día concreto**: el del traslado que cubra esa fecha o, si no hay, el suyo. Se calcula, no se guarda. De él dependen las publicaciones que ve, quién le hace la primera revisión y dónde cuenta para el mínimo de 5. Usa `grupoActivo(usuario, fecha)`, que viene de la #29.
 
 ### Orden al guardar
 Al sustituir jornadas, borra las antiguas y haz `flush()` antes de insertar las nuevas: Hibernate inserta primero y chocaría con el índice que impide repetir persona, fecha y turno.

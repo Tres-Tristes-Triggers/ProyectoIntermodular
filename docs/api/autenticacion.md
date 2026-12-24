@@ -122,7 +122,7 @@ El token no usa BCrypt porque en cada petición hay que **buscar** la sesión po
 | Situación | Qué hace la aplicación |
 |---|---|
 | Login correcto y `debeCambiarContrasena: true` | Va directamente a cambiar la contraseña, sin poder saltárselo |
-| Login correcto y `false` | Va a Inicio. Si el rango es `jefatura`, a Novedades |
+| Login correcto y `false` | Va a Inicio. Si el rango es `jefatura`, a Bandejas |
 | `401 CREDENCIALES_INVALIDAS` | No es una sesión caducada. Muestra «NIP o contraseña incorrectos», sin decir cuál de los dos |
 | `401 NO_AUTENTICADO` en cualquier otra pantalla | Borra el token y vuelve al acceso |
 | Sin conexión con el servidor | Avisa y deja reintentar. No es lo mismo que una contraseña mal puesta |

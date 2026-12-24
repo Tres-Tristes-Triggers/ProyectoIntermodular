@@ -60,7 +60,12 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, cliente: ClienteApi ,onCerrarSesion: () -> Unit) {
+fun PantallaBase(
+    usuario: Usuario,
+    dispositivo: Dispositivo,
+    api: ClienteApi,
+    onCerrarSesion: () -> Unit,
+) {
     val opciones = OpcionBarra.de(usuario.rango, dispositivo)
     var seleccionada by rememberSaveable { mutableStateOf(opciones.first()) }
     val menu = rememberDrawerState(DrawerValue.Closed)
@@ -90,7 +95,8 @@ fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, cliente: ClienteApi
             topBar = {
                 BarraSuperior(
                     titulo = seleccionada.titulo,
-                    onMenu = { alcance.launch { menu.open() } })
+                    onMenu = { alcance.launch { menu.open() } }
+                )
             },
             bottomBar = {
                 BarraInferior(
@@ -103,47 +109,51 @@ fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, cliente: ClienteApi
         ) { innerPadding ->
             ContenidoPantalla(
                 opcion = seleccionada,
-                cliente = cliente,
-                usuarioId = usuario.id,
+                usuario = usuario,
+                api = api,
                 modifier = Modifier.padding(innerPadding)
             )
         }
     }
 }
 
-// Cada pantalla nueva se engancha aquí con una línea
 @Composable
-fun ContenidoPantalla(opcion: OpcionBarra, cliente: ClienteApi, usuarioId: Long, modifier: Modifier = Modifier) {
-    var mostrandoPerfil by rememberSaveable(usuarioId) {mutableStateOf(false)}
+fun ContenidoPantalla(
+    opcion: OpcionBarra,
+    usuario: Usuario,
+    api: ClienteApi,
+    modifier: Modifier = Modifier,
+) {
+    var mostrandoPerfil by rememberSaveable(usuario.id) { mutableStateOf(false) }
 
     when (opcion) {
         OpcionBarra.INICIO -> {
-            if (mostrandoPerfil){
+            if (mostrandoPerfil) {
                 PerfilRuta(
-                    cliente = cliente,
-                    usuarioId = usuarioId,
+                    cliente = api,
+                    usuarioId = usuario.id,
                     modifier = modifier,
                     onVolver = { mostrandoPerfil = false }
                 )
-            }else{
+            } else {
                 InicioRuta(
-                    cliente = cliente,
-                    usuarioId = usuarioId,
+                    cliente = api,
+                    usuarioId = usuario.id,
                     modifier = modifier,
                     onVerPerfil = { mostrandoPerfil = true }
                 )
             }
         }
+
         OpcionBarra.SOLICITUDES -> PantallaSolicitudes(modifier)
         OpcionBarra.CALENDARIO -> PantallaCalendario(modifier)
-        OpcionBarra.BANDEJAS -> PantallaBandejas(modifier)
+        OpcionBarra.BANDEJAS -> PantallaBandejas(api, usuario.id, modifier)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BarraSuperior(titulo: String, onMenu: () -> Unit) {
-    // Sin altura fija: la barra crece para dejar sitio a la barra de estado del móvil
     Column {
         CenterAlignedTopAppBar(
             title = { Text(titulo) },
@@ -198,7 +208,6 @@ fun BarraInferior(
     }
 }
 
-// Toda la caja es el botón: el seleccionado se pinta entero con el azul primario
 @Composable
 fun BotonBarra(
     opcion: OpcionBarra,
@@ -206,13 +215,10 @@ fun BotonBarra(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // La barra de gestos es fina y puede quedar dentro del botón, así el icono se ve centrado.
-    // Los tres botones de Android son más altos: ahí sí hay que dejarles su hueco debajo
     val margenSistema = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val margenInferior = if (margenSistema > 32.dp) margenSistema else 0.dp
 
     Box(
-        // El padding va después del fondo para que el color llegue hasta el borde inferior
         modifier = modifier
             .background(if (seleccionado) AzulPrimario else Color.Transparent)
             .selectable(selected = seleccionado, onClick = onClick, role = Role.Tab)
@@ -239,9 +245,16 @@ fun LineaDorada() {
 fun PantallaBasePreview() {
     TemaGestionPla {
         PantallaBase(
-            usuario = Usuario(1, "10003", "Pablo", "Ejemplo Ficticio", Rango.AGENTE, grupo = Grupo(1, "Grupo 1")),
-            cliente = ClienteApi("http://localhost:8080"),
+            usuario = Usuario(
+                1,
+                "10003",
+                "Pablo",
+                "Ejemplo Ficticio",
+                Rango.AGENTE,
+                grupo = Grupo(1, "Grupo 1")
+            ),
             dispositivo = Dispositivo.ANDROID,
+            api = ClienteApi("http://localhost:8080"),
             onCerrarSesion = {}
         )
     }
