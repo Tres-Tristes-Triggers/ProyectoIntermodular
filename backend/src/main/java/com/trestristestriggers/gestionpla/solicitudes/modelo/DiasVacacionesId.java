@@ -8,7 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Clave compuesta de dias_vacaciones: usuario y año de vacaciones (enero cuenta como el año anterior). */
+/** Clave compuesta de dias_vacaciones: usuario y año al que pertenecen los días (se usan hasta el 31 de enero siguiente). */
 @Embeddable
 @Getter
 @Setter
