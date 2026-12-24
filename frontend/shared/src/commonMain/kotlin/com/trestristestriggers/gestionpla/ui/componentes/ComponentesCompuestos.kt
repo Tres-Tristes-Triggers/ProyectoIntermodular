@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.decodeToImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +37,7 @@ import androidx.compose.ui.window.Dialog
 import com.trestristestriggers.gestionpla.ui.tema.PlTema
 import com.trestristestriggers.gestionpla.ui.tema.Rotulo
 import com.trestristestriggers.gestionpla.ui.tema.VistaPrevia
+import androidx.compose.foundation.Image
 
 @Composable
 fun TarjetaAgente(
@@ -50,6 +54,7 @@ fun TarjetaAgente(
     tamanoAvatar: Dp = 56.dp,
     seleccionada: Boolean = false,
     onClick: (() -> Unit)? = null,
+    foto: ByteArray? = null
 ) {
     val c = PlTema.colores
     val t = PlTema.tipografia
@@ -74,7 +79,19 @@ fun TarjetaAgente(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(tamano = tamanoAvatar)
+        val imagen = remember(foto) { foto?.decodeToImageBitmap() }
+
+        if (imagen != null){
+            Image(
+                bitmap = imagen,
+                contentDescription = "Foto de perfil",
+                modifier = Modifier.size(tamanoAvatar).clip(CircleShape),
+                contentScale = ContentScale.Crop
+            )
+        }else{
+            Avatar(tamano = tamanoAvatar)
+        }
+
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CampoTarjeta(etiquetaNombre, nombre, t.cuerpo)
             if (nip.isNotEmpty()) CampoTarjeta(etiquetaNip, nip, t.cuerpoPequeno)

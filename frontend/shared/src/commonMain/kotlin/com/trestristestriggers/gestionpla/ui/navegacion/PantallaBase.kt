@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.trestristestriggers.gestionpla.red.ClienteApi
 import com.trestristestriggers.gestionpla.sesion.Dispositivo
 import com.trestristestriggers.gestionpla.sesion.Grupo
 import com.trestristestriggers.gestionpla.sesion.Rango
@@ -44,7 +45,8 @@ import com.trestristestriggers.gestionpla.sesion.Usuario
 import com.trestristestriggers.gestionpla.ui.bandejas.PantallaBandejas
 import com.trestristestriggers.gestionpla.ui.calendario.PantallaCalendario
 import com.trestristestriggers.gestionpla.ui.componentes.MovilMenuLateral
-import com.trestristestriggers.gestionpla.ui.inicio.PantallaInicio
+import com.trestristestriggers.gestionpla.ui.inicio.InicioRuta
+import com.trestristestriggers.gestionpla.ui.perfil.PerfilRuta
 import com.trestristestriggers.gestionpla.ui.solicitudes.PantallaSolicitudes
 import com.trestristestriggers.gestionpla.ui.tema.AzulNavegacion
 import com.trestristestriggers.gestionpla.ui.tema.AzulPrimario
@@ -56,7 +58,6 @@ import gestionpla.shared.generated.resources.ic_menu
 import gestionpla.shared.generated.resources.logo_pla
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import com.trestristestriggers.gestionpla.red.ClienteApi
 
 @Composable
 fun PantallaBase(
@@ -94,7 +95,8 @@ fun PantallaBase(
             topBar = {
                 BarraSuperior(
                     titulo = seleccionada.titulo,
-                    onMenu = { alcance.launch { menu.open() } })
+                    onMenu = { alcance.launch { menu.open() } }
+                )
             },
             bottomBar = {
                 BarraInferior(
@@ -115,7 +117,6 @@ fun PantallaBase(
     }
 }
 
-// Cada pantalla nueva se engancha aquí con una línea
 @Composable
 fun ContenidoPantalla(
     opcion: OpcionBarra,
@@ -123,8 +124,27 @@ fun ContenidoPantalla(
     api: ClienteApi,
     modifier: Modifier = Modifier,
 ) {
+    var mostrandoPerfil by rememberSaveable(usuario.id) { mutableStateOf(false) }
+
     when (opcion) {
-        OpcionBarra.INICIO -> PantallaInicio(modifier)
+        OpcionBarra.INICIO -> {
+            if (mostrandoPerfil) {
+                PerfilRuta(
+                    cliente = api,
+                    usuarioId = usuario.id,
+                    modifier = modifier,
+                    onVolver = { mostrandoPerfil = false }
+                )
+            } else {
+                InicioRuta(
+                    cliente = api,
+                    usuarioId = usuario.id,
+                    modifier = modifier,
+                    onVerPerfil = { mostrandoPerfil = true }
+                )
+            }
+        }
+
         OpcionBarra.SOLICITUDES -> PantallaSolicitudes(modifier)
         OpcionBarra.CALENDARIO -> PantallaCalendario(modifier)
         OpcionBarra.BANDEJAS -> PantallaBandejas(api, usuario.id, modifier)
@@ -134,7 +154,6 @@ fun ContenidoPantalla(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BarraSuperior(titulo: String, onMenu: () -> Unit) {
-    // Sin altura fija: la barra crece para dejar sitio a la barra de estado del móvil
     Column {
         CenterAlignedTopAppBar(
             title = { Text(titulo) },
@@ -189,7 +208,6 @@ fun BarraInferior(
     }
 }
 
-// Toda la caja es el botón: el seleccionado se pinta entero con el azul primario
 @Composable
 fun BotonBarra(
     opcion: OpcionBarra,
@@ -197,13 +215,10 @@ fun BotonBarra(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // La barra de gestos es fina y puede quedar dentro del botón, así el icono se ve centrado.
-    // Los tres botones de Android son más altos: ahí sí hay que dejarles su hueco debajo
     val margenSistema = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val margenInferior = if (margenSistema > 32.dp) margenSistema else 0.dp
 
     Box(
-        // El padding va después del fondo para que el color llegue hasta el borde inferior
         modifier = modifier
             .background(if (seleccionado) AzulPrimario else Color.Transparent)
             .selectable(selected = seleccionado, onClick = onClick, role = Role.Tab)
