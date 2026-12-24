@@ -14,7 +14,7 @@ Todo lo que alguien pide (vacaciones, un día libre, un permiso, una baja o camb
 | Issue | Lee |
 |---|---|
 | Todas | «El recorrido de una solicitud» y «El objeto `Solicitud`» |
-| #31 Vacaciones | Crear (`vacaciones`), Mis solicitudes, Saldo, Cancelar, «Contar días de vacaciones» y, para saber en qué estado nace, «Quién revisa» |
+| #31 Vacaciones | Crear (`vacaciones`), Mis solicitudes, Saldo, Cancelar, «Contar días de vacaciones» y, de «Quién revisa», solo «En qué estado nace» |
 | #32 Revisión | Pendientes, Detalle, Todas, Revisadas, las dos revisiones y «Quién revisa» |
 | #34 Mínimo de 5 | «El mínimo de 5» y «Oficial y suboficial no faltan a la vez». No hay rutas nuevas: se añaden reglas a crear y a aprobar |
 | #35 Permisos y bajas | Tipos de permiso, Crear (`dia_libre`, `permiso`, `baja_medica`), Corregir una baja y Adjuntos |
@@ -24,7 +24,7 @@ Todo lo que alguien pide (vacaciones, un día libre, un permiso, una baja o camb
 **Dónde acaba cada una**
 
 - La #31 y la #32 van a la vez. La #32 no espera a nadie: prueba con las solicitudes de los datos ficticios.
-- «Quién revisa» lo necesitan las dos: es un método, `primerRevisor(solicitud)`. Lo hace la #32, y la #31 lo usa en cuanto esté.
+- «Quién revisa» es un método, `primerRevisor(solicitud)`, y es de la #32. La #31 no lo necesita: el estado en que nace depende solo de quién pide.
 - Las reglas de cada tipo van en **un** método que se llama al crear y al aprobar. Lo escribe la #31 para las vacaciones; la segunda de las dos que se fusione lo conecta con la aprobación.
 - La #32, al aprobar, crea la `ausencia`. Las `sustitucion` de los cambios son de la #36: hasta entonces, aprobar un `cambio_turno` no está disponible.
 - Un `tipo` que aún no está programado responde `400 DATOS_INVALIDOS`.
@@ -146,7 +146,7 @@ Todas las rutas que crean o cambian una solicitud **devuelven este objeto ya act
   "fechaInicio": "2027-01-18", "fechaFin": "2027-01-24" }
 ```
 
-«Revisión» es `primera_revision` o, si no hay quien haga la primera, `revision_final` (ver «Quién revisa»).
+«Revisión» es `primera_revision` o `revision_final`, según quién pide (ver «En qué estado nace»).
 
 En una baja médica no se pide el motivo ni el diagnóstico, ni hay dónde guardarlos.
 
@@ -168,7 +168,7 @@ En una baja médica no se pide el motivo ni el diagnóstico, ni hay dónde guard
 | 409 | `JORNADA_EMPEZADA` | El primer turno de esos días ya ha empezado. En un cambio, el de cualquiera de los dos | ✓ | ✓ | ✓ | | | ✓ |
 | 409 | `SOLAPE` | Ya tiene otra solicitud viva que coincide en algún día | ✓ | ✓ | ✓ | | | ✓ |
 | 409 | `SIN_DIAS_DISPONIBLES` | No le quedan días de vacaciones | ✓ | | | | | |
-| 409 | `MANDOS_COINCIDEN` | Es oficial o suboficial, y el otro ya falta esos días | ✓ | ✓ | | | | |
+| 409 | `MANDOS_COINCIDEN` | Es oficial o suboficial, y el otro no está en alguna de esas jornadas | ✓ | ✓ | ✓ | | | ✓ |
 | 409 | `TURNO_BAJO_MINIMO` | Algún turno quedaría con menos de 5 | ✓ | ✓ | ✓ | | | |
 | 409 | `DISTINTO_RANGO` | El compañero tiene otro rango | | | | | | ✓ |
 | 409 | `CAMBIO_NO_POSIBLE` | Ver «Cambio de turno» | | | | | | ✓ |
@@ -208,7 +208,7 @@ No envía nada. Pasa a `cancelada` y guarda quién y cuándo. **Responde `200`**
 | `pendientes` | Días de sus vacaciones en `primera_revision` o `revision_final` |
 | `disponibles` | `total - gastados - pendientes` |
 
-En enero, la pantalla pide el **año anterior**: el 15 de enero de 2027 aún se gastan los días de 2026.
+En enero, la pantalla pide **los dos años**, el anterior y el nuevo: el 15 de enero de 2027 aún se pueden gastar los días que sobraron de 2026, que caducan el 31. El resto del año pide solo el actual.
 
 `GET /api/usuarios/{id}/vacaciones/{anio}` devuelve lo mismo de otra persona. `PUT` en esa misma ruta, con `{ "dias": 26 }`, cambia su total y responde `200` con el saldo. `dias` negativo da `400`.
 
@@ -287,7 +287,7 @@ Al comprobarlas no cuentes la propia solicitud como «otra»: ni para `SOLAPE`, 
 
 | Si | Pasa a |
 |---|---|
-| Acepta | `primera_revision` o `revision_final`. Se calcula **ahora**, no al crearla |
+| Acepta | `primera_revision` o `revision_final`. Ver «En qué estado nace» |
 | No acepta | `rechazada`, con `companeroAcepta: false` y `motivoRechazo: null` |
 
 **Responde `200`** con la `Solicitud`.
@@ -354,15 +354,22 @@ Anular no es lo mismo que cerrar una baja: se **cierra** cuando la persona vuelv
 
 ### Quién revisa
 
+**En qué estado nace** lo que necesita revisión. Depende solo de quién pide:
+
+| Pide | Nace en |
+|---|---|
+| Agente, incluido el suboficial | `primera_revision` |
+| Oficial, inspector o intendente | `revision_final` |
+
+En un grupo siempre debe haber oficial o suboficial disponible, así que al crearla no se comprueba.
+
 **Primera revisión.** Se busca el **grupo activo** de quien pide en `fechaInicio` (cuenta los traslados) y, en ese grupo:
 
 1. El **oficial**, aunque ese día libre.
 2. Si no está disponible, el **suboficial**.
-3. Si tampoco, no hay primera revisión: resuelve solo el inspector, con `revision-final`, y `primerRevisor` queda `null`.
+3. Si no puede ninguno (por ejemplo, el suboficial pide unos días de marzo y el oficial está ausente hoy), no hay primera revisión: resuelve solo el inspector, con `revision-final`, y `primerRevisor` queda `null`.
 
 «No disponible» significa que el grupo no tiene, que hoy está ausente (vacaciones, día libre, permiso o baja) o que participa en la solicitud. Librar **no** es estar ausente.
-
-Se salta directamente a `revision_final` si quien pide es oficial, inspector o intendente.
 
 El primer revisor no se guarda hasta que actúa: se calcula en el momento. Si el oficial se va de vacaciones con una solicitud pendiente, pasa a tocarle al suboficial sin hacer nada. Si no queda ninguno, el inspector puede usar `revision-final` aunque siga en `primera_revision`.
 
@@ -379,13 +386,30 @@ El primer revisor no se guarda hasta que actúa: se calcula en el momento. Si el
 
 ### Contar días de vacaciones
 
-- Se cuentan las **fechas en que trabajaría** de verdad, no los días naturales. Los libres no gastan. Un turno doble cuenta uno.
+- Se cuentan las **fechas en que trabajaría** de verdad, no los días naturales. Los libres no gastan.
 - Son las fechas con alguna jornada **que hace esa persona** (como titular sin sustituto, o como sustituto), aunque esté ausente: si no, unas vacaciones aprobadas dejarían de gastar días. `SIN_JORNADA` mira lo mismo.
-- El año de vacaciones va **del 1 de febrero al 31 de enero siguiente**: los días de enero gastan del año anterior.
-- Un rango que cruza se reparte. Del 28 de enero al 3 de febrero de 2028, trabajando todos: 4 días de 2027 y 3 de 2028. Tiene que haber saldo en los dos; si falla uno, `SIN_DIAS_DISPONIBLES`.
-- Los días que sobran no pasan al año siguiente.
+- Los días de un año se pueden usar **del 1 de enero al 31 de enero del año siguiente**. Los que sobren entonces se pierden.
+- De febrero a diciembre se gastan los del propio año. **En enero se gastan primero los que sobraron del año anterior** y, cuando se acaban, los del año nuevo.
+- Se reparte solo: quien pide no elige el año.
+- `SIN_DIAS_DISPONIBLES` si, al sumar los días que se piden, algún año desde el de `fechaInicio` se pasa de su `total`.
 
-En código: `anioVacaciones = fecha.getMonthValue() == 1 ? fecha.getYear() - 1 : fecha.getYear()`.
+| Ejemplo, trabajando todos los días | De 2026 | De 2027 |
+|---|---|---|
+| Le quedan 3 de 2026 y pide 5 en enero de 2027 | 3 | 2 |
+| Le quedan 10 de 2026 y pide 5 en enero de 2027 | 5 | 0 |
+| Le quedan 2 de 2026 y pide del 28 de enero al 3 de febrero de 2027 | 2 | 5 |
+| Le quedan 10 de 2026 y pide 5 en febrero de 2027 | 0 | 5 |
+
+En código, se recorren **en orden** todas las fechas de sus vacaciones vivas, no solo las del año que se pregunta, y se van apuntando:
+
+```
+para cada fecha, de la más antigua a la más reciente:
+    anterior = año de la fecha - 1
+    si es enero y gastados[anterior] < total[anterior]:  gastados[anterior] += 1
+    si no:                                              gastados[año de la fecha] += 1
+```
+
+El reparto no se guarda: se calcula cada vez. Si alguien cancela unas vacaciones de diciembre, los días de enero vuelven a salir del año anterior sin hacer nada.
 
 ### El mínimo de 5
 
@@ -412,7 +436,17 @@ Ejemplo, con 6 efectivos por la mañana:
 La consulta de efectivos está escrita y probada, con sus casos, en `backend/src/test/java/com/trestristestriggers/gestionpla/horarios/ConsultasReferenciaTest.java`.
 
 ### Oficial y suboficial no faltan a la vez
-Si pide uno de los dos, se mira si el **otro** tiene vacaciones o día libre `aprobada` que coincidan en algún día. Si es así, `MANDOS_COINCIDEN`. Las bajas y los permisos no cuentan.
+En cada jornada tiene que estar el oficial o el suboficial del grupo. Si uno de los dos pide faltar a una jornada en la que el **otro** no está, `MANDOS_COINCIDEN`.
+
+| Pide | ¿Se comprueba? |
+|---|---|
+| Vacaciones, día libre, licencia o cambio de turno | Sí |
+| Permiso que es un derecho o baja médica | **No.** Se admiten siempre por ley, aunque el grupo se quede sin ninguno de los dos |
+
+- El otro «no está» si tiene una `ausencia` ese día, del tipo que sea, o si ha cedido esa jornada en un cambio de turno. Una baja sin fecha de vuelta (`fechaFin` `null`) cuenta para todas las jornadas desde que empieza.
+- Las solicitudes pendientes del otro no cuentan: se vuelve a mirar al aprobar.
+- En un cambio de turno se miran las jornadas que cede cada uno de los dos participantes que sea oficial o suboficial.
+- Qué hacer cuando faltan los dos por un derecho o una baja queda fuera de la primera versión.
 
 ### Cambio de turno
 
@@ -457,7 +491,9 @@ Con los datos ficticios sin tocar. Los casos de una misma tabla van seguidos.
 | Caso | Debe salir |
 |---|---|
 | 10003 pide su saldo de 2027 | `total` 26, `gastados` 7, `disponibles` 19 |
-| 10017 pide su saldo de 2026 | `pendientes` 7: son días de enero de 2027 |
+| 10017 pide su saldo de 2026 | `total` 22, `pendientes` 7, `disponibles` 15: son días de enero de 2027 y le sobraban de 2026 |
+| 10017 pide su saldo de 2027 | `pendientes` 0, `disponibles` 22 |
+| Se añade a `dias_vacaciones` la fila de 10017, 2026, 3 días, y repite los dos | 2026: `pendientes` 3, `disponibles` 0. 2027: `pendientes` 4, `disponibles` 18. Después, borrar la fila |
 | 10003 pide vacaciones el 5 de febrero de 2027 | `409 SOLAPE` |
 | 10004 pide el 26 de enero | `409 SIN_JORNADA`: su grupo libra |
 | 10032 pide vacaciones el 20 de febrero | `201`, `primera_revision` |
