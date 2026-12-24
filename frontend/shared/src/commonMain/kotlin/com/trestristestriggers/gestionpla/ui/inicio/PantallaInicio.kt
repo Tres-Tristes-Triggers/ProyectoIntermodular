@@ -21,7 +21,7 @@ import com.trestristestriggers.gestionpla.ui.componentes.Boton
 
 // Solo el contenido: las barras las pone PantallaBase
 @Composable
-fun PantallaInicio(modifier: Modifier = Modifier, inicio: RespuestaInicio? = null, onVerPerfil: () -> Unit = {}) {
+fun PantallaInicio(modifier: Modifier = Modifier, inicio: RespuestaInicio? = null, onVerPerfil: () -> Unit = {}, foto: ByteArray? = null) {
     Column (
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -38,7 +38,8 @@ fun PantallaInicio(modifier: Modifier = Modifier, inicio: RespuestaInicio? = nul
                     nip = usuario.nip,
                     grupo = inicio?.grupo?.nombre ?: "Sin grupo",
                     tamanoAvatar = 100.dp,
-                    conBorde = false
+                    conBorde = false,
+                    foto = foto
                 )
 
                 Boton(texto = "Ver perfil", onClick = onVerPerfil)
@@ -49,7 +50,7 @@ fun PantallaInicio(modifier: Modifier = Modifier, inicio: RespuestaInicio? = nul
             titulo = "Horario",
         ) {
             Column {
-                Text("Horario actual")
+                Text("Jornada actual")
                 val actual = inicio?.jornadaActual
                 Text(
                     if (actual == null) {

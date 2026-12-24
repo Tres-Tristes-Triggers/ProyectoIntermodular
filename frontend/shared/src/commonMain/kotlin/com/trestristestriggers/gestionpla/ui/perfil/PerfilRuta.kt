@@ -28,8 +28,20 @@ fun PerfilRuta(cliente: ClienteApi, usuarioId: Long, modifier: Modifier = Modifi
 
         when {
             vm.cargando -> CircularProgressIndicator()
-            vm.error != null -> Text(vm.error.orEmpty())
-            vm.ficha != null -> PantallaPerfil(vm.ficha!!, vm.foto)
+
+            vm.ficha == null -> Text(vm.error ?: "Cargando perfil...")
+
+            else -> {
+                PantallaPerfil(vm.ficha!!, vm.foto)
+
+                if (vm.guardandoFoto){
+                    Text("Guardando foto...")
+                }else{
+                    SelectorFoto(onFoto = vm::cambiarFoto)
+                }
+
+                vm.error?.let { Text(it) }
+            }
         }
     }
 
