@@ -56,9 +56,15 @@ import gestionpla.shared.generated.resources.ic_menu
 import gestionpla.shared.generated.resources.logo_pla
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
+import com.trestristestriggers.gestionpla.red.ClienteApi
 
 @Composable
-fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, onCerrarSesion: () -> Unit) {
+fun PantallaBase(
+    usuario: Usuario,
+    dispositivo: Dispositivo,
+    api: ClienteApi,
+    onCerrarSesion: () -> Unit,
+) {
     val opciones = OpcionBarra.de(usuario.rango, dispositivo)
     var seleccionada by rememberSaveable { mutableStateOf(opciones.first()) }
     val menu = rememberDrawerState(DrawerValue.Closed)
@@ -101,6 +107,8 @@ fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, onCerrarSesion: () 
         ) { innerPadding ->
             ContenidoPantalla(
                 opcion = seleccionada,
+                usuario = usuario,
+                api = api,
                 modifier = Modifier.padding(innerPadding)
             )
         }
@@ -109,12 +117,17 @@ fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, onCerrarSesion: () 
 
 // Cada pantalla nueva se engancha aquí con una línea
 @Composable
-fun ContenidoPantalla(opcion: OpcionBarra, modifier: Modifier = Modifier) {
+fun ContenidoPantalla(
+    opcion: OpcionBarra,
+    usuario: Usuario,
+    api: ClienteApi,
+    modifier: Modifier = Modifier,
+) {
     when (opcion) {
         OpcionBarra.INICIO -> PantallaInicio(modifier)
         OpcionBarra.SOLICITUDES -> PantallaSolicitudes(modifier)
         OpcionBarra.CALENDARIO -> PantallaCalendario(modifier)
-        OpcionBarra.BANDEJAS -> PantallaBandejas(modifier)
+        OpcionBarra.BANDEJAS -> PantallaBandejas(api, usuario.id, modifier)
     }
 }
 
@@ -217,8 +230,16 @@ fun LineaDorada() {
 fun PantallaBasePreview() {
     TemaGestionPla {
         PantallaBase(
-            usuario = Usuario(1, "10003", "Pablo", "Ejemplo Ficticio", Rango.AGENTE, grupo = Grupo(1, "Grupo 1")),
+            usuario = Usuario(
+                1,
+                "10003",
+                "Pablo",
+                "Ejemplo Ficticio",
+                Rango.AGENTE,
+                grupo = Grupo(1, "Grupo 1")
+            ),
             dispositivo = Dispositivo.ANDROID,
+            api = ClienteApi("http://localhost:8080"),
             onCerrarSesion = {}
         )
     }

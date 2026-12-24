@@ -200,6 +200,7 @@ fun Campo(
     oculto: Boolean = false,
     habilitado: Boolean = true,
     tipoTeclado: KeyboardType = KeyboardType.Text,
+    lineas: Int = 1,
 ) {
     val c = PlTema.colores
     val t = PlTema.tipografia
@@ -213,7 +214,8 @@ fun Campo(
             value = valor,
             onValueChange = onValorCambio,
             enabled = habilitado,
-            singleLine = true,
+            singleLine = lineas == 1,
+            minLines = lineas,
             textStyle = t.cuerpo.copy(color = c.textPrimary),
             cursorBrush = SolidColor(c.primary),
             visualTransformation = if (oculto) PasswordVisualTransformation() else VisualTransformation.None,
