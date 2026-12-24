@@ -44,6 +44,7 @@ fun App(sesion: Sesion) {
             is EstadoSesion.Dentro -> PantallaBase(
                 usuario = e.usuario,
                 dispositivo = sesion.dispositivo,
+                api = sesion.api,
                 onCerrarSesion = { alcance.launch { sesion.salir() } },
             )
         }
