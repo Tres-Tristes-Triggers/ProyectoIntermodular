@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.trestristestriggers.gestionpla.red.ClienteApi
 @Composable
-fun InicioRuta(cliente: ClienteApi, usuarioId: Long, modifier: Modifier = Modifier) {
+fun InicioRuta(cliente: ClienteApi, usuarioId: Long, modifier: Modifier = Modifier, onVerPerfil: () -> Unit = {}) {
 
     val vm = viewModel(key = "inicio-${usuarioId}"){
         InicioViewModel(InicioApi(cliente))
@@ -21,6 +21,6 @@ fun InicioRuta(cliente: ClienteApi, usuarioId: Long, modifier: Modifier = Modifi
     when {
         vm.cargando -> CircularProgressIndicator(modifier = modifier)
         vm.error != null -> Text(vm.error.orEmpty(), modifier = modifier)
-        vm.inicio != null -> PantallaInicio(modifier, vm.inicio)
+        vm.inicio != null -> PantallaInicio(modifier, vm.inicio, onVerPerfil)
     }
 }

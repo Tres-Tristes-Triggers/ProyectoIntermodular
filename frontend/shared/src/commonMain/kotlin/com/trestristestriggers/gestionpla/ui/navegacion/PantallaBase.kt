@@ -46,6 +46,7 @@ import com.trestristestriggers.gestionpla.ui.bandejas.PantallaBandejas
 import com.trestristestriggers.gestionpla.ui.calendario.PantallaCalendario
 import com.trestristestriggers.gestionpla.ui.componentes.MovilMenuLateral
 import com.trestristestriggers.gestionpla.ui.inicio.InicioRuta
+import com.trestristestriggers.gestionpla.ui.perfil.PerfilRuta
 import com.trestristestriggers.gestionpla.ui.solicitudes.PantallaSolicitudes
 import com.trestristestriggers.gestionpla.ui.tema.AzulNavegacion
 import com.trestristestriggers.gestionpla.ui.tema.AzulPrimario
@@ -113,8 +114,26 @@ fun PantallaBase(usuario: Usuario, dispositivo: Dispositivo, cliente: ClienteApi
 // Cada pantalla nueva se engancha aquí con una línea
 @Composable
 fun ContenidoPantalla(opcion: OpcionBarra, cliente: ClienteApi, usuarioId: Long, modifier: Modifier = Modifier) {
+    var mostrandoPerfil by rememberSaveable(usuarioId) {mutableStateOf(false)}
+
     when (opcion) {
-        OpcionBarra.INICIO -> InicioRuta(cliente, usuarioId, modifier)
+        OpcionBarra.INICIO -> {
+            if (mostrandoPerfil){
+                PerfilRuta(
+                    cliente = cliente,
+                    usuarioId = usuarioId,
+                    modifier = modifier,
+                    onVolver = { mostrandoPerfil = false }
+                )
+            }else{
+                InicioRuta(
+                    cliente = cliente,
+                    usuarioId = usuarioId,
+                    modifier = modifier,
+                    onVerPerfil = { mostrandoPerfil = true }
+                )
+            }
+        }
         OpcionBarra.SOLICITUDES -> PantallaSolicitudes(modifier)
         OpcionBarra.CALENDARIO -> PantallaCalendario(modifier)
         OpcionBarra.BANDEJAS -> PantallaBandejas(modifier)
