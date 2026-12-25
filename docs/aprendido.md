@@ -94,6 +94,16 @@ Las rutas de Java parten de `backend/src/main/java/com/trestristestriggers/gesti
 - **Por qué:** el servidor puede estar en otra zona horaria. Además, en una prueba se puede fijar la hora.
 - **Dónde:** `comun/RelojConfig.java`
 
+## Guardar sin save
+- **Qué es:** dentro de `@Transactional`, JPA detecta los cambios en una entidad leída de la base y los guarda al terminar.
+- **Por qué:** al cancelar una solicitud basta con cambiar sus campos.
+- **Dónde:** `cancelar`, en `solicitudes/servicio/SolicitudServicio.java`
+
+## Mock
+- **Qué es:** un objeto de mentira que responde lo que le digamos en una prueba.
+- **Por qué:** permite probar las reglas de un servicio sin base de datos.
+- **Dónde:** `VacacionesServicioTest`, en las pruebas del back
+
 # API
 
 ## Contrato de API

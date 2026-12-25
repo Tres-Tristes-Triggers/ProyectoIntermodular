@@ -456,7 +456,7 @@ COMMENT ON COLUMN solicitud.primer_revisor_id IS 'Jefe de turno del grupo activo
 COMMENT ON COLUMN solicitud.revisor_final_id IS 'Inspector o intendente que hizo la revision final; nulo en bajas medicas o si no la hubo.';
 COMMENT ON COLUMN solicitud.cerrada_por_id IS 'Quien cancelo o anulo la solicitud; cancelacion y anulacion comparten cerrada_*.';
 COMMENT ON COLUMN solicitud.cerrada_en IS 'Instante de cancelacion o anulacion; solo informado en esos dos estados.';
-COMMENT ON COLUMN dias_vacaciones.anio IS 'Anio de vacaciones: el natural, salvo enero, que cuenta como el anio anterior.';
+COMMENT ON COLUMN dias_vacaciones.anio IS 'Anio al que pertenecen los dias. Se pueden usar hasta el 31 de enero del anio siguiente.';
 COMMENT ON COLUMN publicacion.datos IS 'Objeto JSON opcional para datos variables; nada que decida permisos o destinatarios va dentro.';
 
 COMMIT;
