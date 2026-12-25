@@ -7,11 +7,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import java.time.Instant;
-import java.time.LocalDate;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.Instant;
+import java.time.LocalDate;
 
 /**
  * Tabla solicitud. Petición de cambio de turno, vacaciones, día libre, permiso o baja médica con su
@@ -86,4 +87,10 @@ public class Solicitud {
 
     @Column(name = "cerrada_en")
     private Instant cerradaEn;
+
+    public void cancelar(Long usuarioId, Instant momento) {
+        estado = EstadoSolicitud.CANCELADA;
+        cerradaPorId = usuarioId;
+        cerradaEn = momento;
+    }
 }
